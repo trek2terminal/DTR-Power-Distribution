@@ -2,6 +2,121 @@
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
   const colors = { I: '#2cff8a', N: '#ff4a4a', D: '#ffb02e' };
+  const LABELS = {
+    header: {
+      title: 'POWER DISTRIBUTION OVERVIEW',
+      documentTitle: 'Power Distribution Overview – Yitran',
+      subdivisionSuffix: 'SUB-DIVISION - AGARTALA SECTOR // DCU INSTALLATION TELEMETRY',
+      dataAsOf: 'DATA AS OF:',
+      installationRate: 'INSTALLATION RATE:',
+      source: 'SOURCE: DCU INSTALLATION SURVEY'
+    },
+    kpi: {
+      registered: 'TOTAL REGISTERED:',
+      installed: 'INSTALLED:',
+      notInstalled: 'NOT INSTALLED:',
+      duplicates: 'DUPLICATES:',
+      capacity: 'ACTIVE CAPACITY:',
+      changeSubdivision: 'CHANGE SUB-DIVISION'
+    },
+    panels: {
+      assets: 'TOTAL ASSETS MATRIX',
+      reasons: 'NOT INSTALLED REASONS',
+      recent: 'RECENT ENTRIES',
+      spectrum: 'FLUID SPECTRUM DISTRIBUTION',
+      footprint: 'GEOGRAPHICAL FOOTPRINT - AGARTALA SECTOR',
+      status: 'STATUS BREAKDOWN',
+      capacity: 'CAPACITY DISTRIBUTION'
+    },
+    assets: {
+      totalTransformers: 'Total Transformers ({subdivision})',
+      monitoredCapacity: '{capacity} KVA Monitored Capacity',
+      curveTitle: 'System Capacity Curve',
+      monthAddition: '+{count} Monthly Additions',
+      noDateData: 'No date data',
+      curveAccessibleName: 'Cumulative installed transformer curve'
+    },
+    table: {
+      number: 'No.',
+      location: 'Location',
+      capacity: 'Capacity',
+      status: 'Status'
+    },
+    statuses: {
+      I: { label: 'INSTALLED', description: 'Grid Capacity Active', recent: 'Done', map: 'Installed' },
+      N: { label: 'NOT INSTALLED', description: 'Pending Setup', recent: 'Not Installed', map: 'Not installed' },
+      D: { label: 'DUPLICATES', description: 'Conflict Rate', recent: 'Duplicate', map: 'Duplicate' }
+    },
+    hero: {
+      totalDts: 'TOTAL DTs',
+      totalCapacity: 'TOTAL CAPACITY',
+      duplicateWarning: 'Duplicate warning',
+      accessibleName: 'Transformer status bands around a capacity sphere',
+      statusBandAccessibleName: '{status} status band',
+      activeDetail: '{percent} • {capacity} KVA ACTIVE',
+      pendingDetail: '{percent} PENDING FIELD SETUP',
+      duplicateDetail: '{percent} ANOMALY DETECTED'
+    },
+    capacity: {
+      totalMonitored: 'Total Monitored Capacity: {capacity} KVA'
+    },
+    map: {
+      accessibleName: 'Geographical footprint of subdivision DT records',
+      legend: 'Map status legend',
+      noGps: 'No GPS data',
+      unnamedDtr: 'Unnamed DTR',
+      statusSeparator: ' • '
+    },
+    modal: {
+      uploadDescription: 'Upload the DCU installation report (.xlsx / .xls / .csv)',
+      filePrompt: 'Click or drop the Excel file here',
+      parsing: 'Parsing report…',
+      chooseFile: 'Choose or drop an Excel or CSV report',
+      parsingReport: 'Parsing report',
+      selectSubdivision: 'SELECT SUB-DIVISION',
+      subdivisionCount: '{count} records found. Choose a sub-division to continue.',
+      subdivisionOption: '{name}, {count} DTs, {percent}% installed',
+      subdivisionSummary: '{count} DTs · {percent}% installed',
+      noSubdivisions: 'No sub-divisions were found.',
+      uploadNewFile: 'UPLOAD NEW FILE'
+    },
+    common: {
+      dts: 'DTs',
+      kva: 'kVA',
+      kvaUpper: 'KVA',
+      notAvailable: 'N/A',
+      none: 'None',
+      noDateUpper: 'NO DATE DATA',
+      logoAlt: 'Yitran'
+    },
+    columns: {
+      subdivision: 'Sub-Division',
+      installationStatus: 'Installation Status',
+      dtrName: 'DTR Name',
+      capacity: 'Capacity'
+    },
+    reasons: {
+      singleConsumer: 'Single Consumer DT',
+      nonJnjMeters: 'Non-JNJ Meters Only',
+      noMeter: 'No Meter',
+      removedShifted: 'DT Removed / Shifted',
+      duplicateEntry: 'Duplicate Entry',
+      unspecified: 'Not specified'
+    },
+    errors: {
+      unsupportedFile: 'Unsupported file type. Please choose an .xlsx, .xls, or .csv file.',
+      emptyFile: 'The selected file is empty. Upload a report with a header row and data rows.',
+      noWorksheets: 'The selected workbook has no worksheets.',
+      emptyWorksheet: 'The first worksheet is empty.',
+      unreadableWorkbook: 'Unable to read the workbook. Check that the selected file is a valid Excel or CSV report.',
+      unreadableFile: 'Unable to read the selected file.',
+      cancelledRead: 'Reading the selected file was cancelled.',
+      unreadableWorksheet: 'The selected worksheet could not be read.',
+      missingColumns: 'Missing required columns: {columns}.',
+      noDataRows: 'The first worksheet has headers but no data rows.',
+      noSubdivisionRows: 'No data rows with a Sub-Division value were found.'
+    }
+  };
   const aliases = {
     subdivision: ['subdivision', 'subdivisionname', 'subdivisioncode'],
     installationstatus: ['installationstatus'],
@@ -34,23 +149,33 @@
   function shortenReason(reason) {
     const text = String(reason || '').replace(/ ?\(.*\)/, '');
     return text
-      .replace('Dedicated DT – Single Consumer Only', 'Single Consumer DT')
-      .replace('Dedicated DT - Single Consumer Only', 'Single Consumer DT')
-      .replace(/Non-?JNJ Meters Only.*/, 'Non-JNJ Meters Only')
-      .replace('No Meter Under Dedicated DT', 'No Meter')
-      .replace('DT Not Available at Site', 'DT Removed / Shifted')
-      .replace('Duplicate Entry', 'Duplicate Entry') || 'Not specified';
+      .replace('Dedicated DT – Single Consumer Only', LABELS.reasons.singleConsumer)
+      .replace('Dedicated DT - Single Consumer Only', LABELS.reasons.singleConsumer)
+      .replace(/Non-?JNJ Meters Only.*/, LABELS.reasons.nonJnjMeters)
+      .replace('No Meter Under Dedicated DT', LABELS.reasons.noMeter)
+      .replace('DT Not Available at Site', LABELS.reasons.removedShifted)
+      .replace('Duplicate Entry', LABELS.reasons.duplicateEntry) || LABELS.reasons.unspecified;
   }
 
   function formatNumber(value) {
     return Math.round(value).toLocaleString('en-IN');
   }
 
+  function formatLabel(template, values) {
+    return String(template).replace(/\{(\w+)\}/g, function (match, key) {
+      return values && Object.prototype.hasOwnProperty.call(values, key)
+        ? String(values[key])
+        : match;
+    });
+  }
+
   Yitran.config = {
+    LABELS: LABELS,
     colors: colors,
     aliases: aliases,
     shortenReason: shortenReason,
     formatNumber: formatNumber,
+    formatLabel: formatLabel,
     normaliseColumnName: normaliseColumnName,
     normaliseSubdivision: normaliseSubdivision,
     compareSubdivisions: compareSubdivisions

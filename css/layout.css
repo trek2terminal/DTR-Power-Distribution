@@ -26,7 +26,7 @@ h1{margin:0;font-size:2.8rem;letter-spacing:.1rem;line-height:1.05;text-shadow:0
 .s1{margin-top:.4rem;color:#c7e3f5;font-size:1.4rem;letter-spacing:.06rem}
 .s2{display:flex;flex-wrap:wrap;gap:1rem 2.6rem;margin-top:.6rem;color:var(--muted);font-size:max(1.1rem,8px)}
 .s2 b{color:var(--green)}
-.sw{margin-top:.8rem;padding:.4rem 1rem;border:1px solid var(--line);background:none;color:var(--cyan);font:inherit;font-size:max(1rem,8px);letter-spacing:.1rem;cursor:pointer}
+.sw{display:inline-flex;align-items:center;justify-content:center;margin-top:.8rem;padding:.4rem 1rem;border:1px solid var(--line);background:none;color:var(--cyan);font:inherit;font-size:max(1rem,10px);letter-spacing:.1rem;cursor:pointer}
 .sw:hover{background:#3ad0ff22}
 .board{
   display:grid;
@@ -74,13 +74,12 @@ h1{margin:0;font-size:2.8rem;letter-spacing:.1rem;line-height:1.05;text-shadow:0
 #capacity{flex:23.5 1 0}
 #spectrum{height:10rem;align-self:end}
 #footprint{height:100%}
-.note:empty{display:none}
-
 @media(max-width:1023px),(orientation:portrait){
   #dashboard.dash{height:auto;min-height:100dvh;overflow:visible}
   .hd{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding:1.5rem 2rem 1rem}
   .hd .kp{display:grid;width:100%;max-width:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;overflow:visible;flex:none}
   .hd .kp>div{min-width:0;padding:0 .8rem;white-space:normal}
+  .sw{min-height:40px;padding:.5rem 1rem}
   .kp>div:nth-child(-n+3){grid-column:span 2}
   .kp>div:nth-child(n+4){grid-column:span 3}
   .kp>div:nth-child(3),.kp>div:last-child{border-right:0}
@@ -136,5 +135,4 @@ h1{margin:0;font-size:2.8rem;letter-spacing:.1rem;line-height:1.05;text-shadow:0
   #status-body .st{min-height:8rem;flex:none}
   #spectrum{min-height:10rem}
   #footprint{min-height:14.5rem}
-  .note{display:none}
 }

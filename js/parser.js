@@ -1,11 +1,12 @@
 /* Validates the report columns and normalises worksheet rows into dashboard records. */
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
+  const labels = Yitran.config.LABELS;
   const requiredColumns = [
-    { field: 'subdivision', label: 'Sub-Division' },
-    { field: 'installationstatus', label: 'Installation Status' },
-    { field: 'dtrname', label: 'DTR Name' },
-    { field: 'capacity', label: 'Capacity' }
+    { field: 'subdivision', label: labels.columns.subdivision },
+    { field: 'installationstatus', label: labels.columns.installationStatus },
+    { field: 'dtrname', label: labels.columns.dtrName },
+    { field: 'capacity', label: labels.columns.capacity }
   ];
 
   function normaliseColumnName(value) {
@@ -79,10 +80,10 @@
 
   function validateFile(file) {
     if (!file || !/\.(xlsx|xls|csv)$/i.test(file.name || '')) {
-      throw new Error('Unsupported file type. Please choose an .xlsx, .xls, or .csv file.');
+      throw new Error(labels.errors.unsupportedFile);
     }
     if (file.size === 0) {
-      throw new Error('The selected file is empty. Upload a report with a header row and data rows.');
+      throw new Error(labels.errors.emptyFile);
     }
   }
 
@@ -100,7 +101,7 @@
           const workbook = XLSX.read(event.target.result, { type: 'array', dense: true });
           const sheetName = workbook.SheetNames[0];
           if (!sheetName || !workbook.Sheets[sheetName]) {
-            reject(new Error('The selected workbook has no worksheets.'));
+            reject(new Error(labels.errors.noWorksheets));
             return;
           }
 
@@ -110,7 +111,7 @@
             raw: false
           });
           if (!worksheetRows.length) {
-            reject(new Error('The first worksheet is empty.'));
+            reject(new Error(labels.errors.emptyWorksheet));
             return;
           }
 
@@ -118,7 +119,7 @@
             return String(header == null ? '' : header).trim();
           });
           if (!headers.some(function (header) { return header; })) {
-            reject(new Error('The first worksheet is empty.'));
+            reject(new Error(labels.errors.emptyWorksheet));
             return;
           }
 
@@ -131,16 +132,14 @@
           });
           resolve({ headers: headers, rows: rows });
         } catch (error) {
-          reject(new Error(
-            'Unable to read the workbook. Check that the selected file is a valid Excel or CSV report.'
-          ));
+          reject(new Error(labels.errors.unreadableWorkbook));
         }
       };
       reader.onerror = function () {
-        reject(reader.error || new Error('Unable to read the selected file.'));
+        reject(reader.error || new Error(labels.errors.unreadableFile));
       };
       reader.onabort = function () {
-        reject(new Error('Reading the selected file was cancelled.'));
+        reject(new Error(labels.errors.cancelledRead));
       };
       reader.readAsArrayBuffer(file);
     });
@@ -152,10 +151,10 @@
       ? input.headers
       : Object.keys(rows && rows[0] || {});
     if (!Array.isArray(rows)) {
-      throw new Error('The selected worksheet could not be read.');
+      throw new Error(labels.errors.unreadableWorksheet);
     }
     if (!rows.length && !headers.length) {
-      throw new Error('The first worksheet is empty.');
+      throw new Error(labels.errors.emptyWorksheet);
     }
 
     const missingColumns = requiredColumns.filter(function (column) {
@@ -163,10 +162,12 @@
       return !headers.some(function (header) { return matchesColumn(header, aliases); });
     }).map(function (column) { return column.label; });
     if (missingColumns.length) {
-      throw new Error('Missing required columns: ' + missingColumns.join(', ') + '.');
+      throw new Error(Yitran.config.formatLabel(labels.errors.missingColumns, {
+        columns: missingColumns.join(', ')
+      }));
     }
     if (!rows.length) {
-      throw new Error('The first worksheet has headers but no data rows.');
+      throw new Error(labels.errors.noDataRows);
     }
 
     const records = rows.map(function (row) {
@@ -195,7 +196,7 @@
     });
 
     if (!records.length) {
-      throw new Error('No data rows with a Sub-Division value were found.');
+      throw new Error(labels.errors.noSubdivisionRows);
     }
     return records;
   }

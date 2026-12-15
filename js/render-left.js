@@ -3,6 +3,10 @@
   const Yitran = root.Yitran = root.Yitran || {};
   const svgNamespace = 'http://www.w3.org/2000/svg';
 
+  function labels() {
+    return Yitran.config.LABELS;
+  }
+
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -44,7 +48,7 @@
     svg.setAttribute('height', '64');
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', 'Cumulative installed transformer curve');
+    svg.setAttribute('aria-label', labels().assets.curveAccessibleName);
 
     const points = metrics.curve.map(function (value, index) {
       return {
@@ -121,12 +125,15 @@
 
   function renderAssets(metrics) {
     const body = document.getElementById('assets-body');
-    const subtitle = element('div', 'assets-subtitle', 'Total Transformers (' +
-      metrics.shortSubDivision.replace(' ', '-') + ')');
+    const subdivision = metrics.shortSubDivision.replace(' ', '-');
+    const subtitle = element('div', 'assets-subtitle',
+      Yitran.config.formatLabel(labels().assets.totalTransformers, { subdivision: subdivision }));
 
     const capacity = element('div', 'm',
-      Yitran.config.formatNumber(metrics.totalKva) + ' kVA Registered Capacity');
-    const curveTitle = element('div', 'm assets-curve-title', 'DCU Installation Curve');
+      Yitran.config.formatLabel(labels().assets.monitoredCapacity, {
+        capacity: Yitran.config.formatNumber(metrics.totalKva)
+      }));
+    const curveTitle = element('div', 'm assets-curve-title', labels().assets.curveTitle);
 
     const contents = [
       element('div', 'big', metrics.total),
@@ -138,10 +145,12 @@
         curveTitle,
         renderCurve(metrics),
         element('div', 'm assets-month-addition',
-          '+' + metrics.monthAdds + ' Installed in ' + metrics.monthLabel)
+          Yitran.config.formatLabel(labels().assets.monthAddition, {
+            count: metrics.monthAdds
+          }))
       );
     } else {
-      const noDateMessage = element('div', 'm assets-empty', 'No date data');
+      const noDateMessage = element('div', 'm assets-empty', labels().assets.noDateData);
       contents.push(noDateMessage);
     }
     body.replaceChildren.apply(body, contents);
@@ -153,7 +162,7 @@
     body.replaceChildren();
 
     if (!metrics.reasons.length) {
-      body.appendChild(element('div', 'm', 'None'));
+      body.appendChild(element('div', 'm', labels().common.none));
       return;
     }
 
@@ -171,14 +180,18 @@
   function renderRecent(metrics) {
     const body = document.getElementById('recent-body');
     const colors = Yitran.config.colors;
-    const labels = { I: 'Done', N: 'Not Installed', D: 'Duplicate' };
     document.getElementById('recent-subdivision').textContent =
       metrics.shortSubDivision.replace(' ', '-');
 
     const table = element('table');
     const head = element('thead');
     const headerRow = element('tr');
-    ['No.', 'Location', 'Capacity', 'Status'].forEach(function (label) {
+    [
+      labels().table.number,
+      labels().table.location,
+      labels().table.capacity,
+      labels().table.status
+    ].forEach(function (label) {
       headerRow.appendChild(element('th', '', label));
     });
     head.appendChild(headerRow);
@@ -190,8 +203,10 @@
       const nameCell = element('td', '', record.name);
       nameCell.title = record.name;
       row.appendChild(nameCell);
-      row.appendChild(element('td', '', record.kva == null ? 'N/A' : record.kva + ' kVA'));
-      const status = element('span', 'tag', labels[record.status]);
+      row.appendChild(element('td', '', record.kva == null
+        ? labels().common.notAvailable
+        : record.kva + ' ' + labels().common.kva));
+      const status = element('span', 'tag', labels().statuses[record.status].recent);
       status.style.color = colors[record.status];
       status.style.borderColor = colors[record.status];
       status.style.backgroundColor = colors[record.status] + '14';

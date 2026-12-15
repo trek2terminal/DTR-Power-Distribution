@@ -5,6 +5,10 @@
   let footprintObserver = null;
   let footprintResizeHandler = null;
 
+  function labels() {
+    return Yitran.config.LABELS;
+  }
+
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -260,12 +264,16 @@
     );
   }
 
-  function addMapLegend(svg, colors, top) {
-    const legend = svgElement('g', { 'aria-label': 'Map status legend' });
+  function addMapLegend(svg, colors, left, top) {
+    const width = 220;
+    const legend = svgElement('g', {
+      class: 'map-legend',
+      'aria-label': labels().map.legend
+    });
     legend.appendChild(svgElement('rect', {
-      x: '218',
+      x: left,
       y: top,
-      width: '174',
+      width: width,
       height: '21',
       rx: '2',
       fill: '#04101c',
@@ -275,9 +283,9 @@
       'stroke-width': '.6'
     }));
     [
-      { key: 'I', text: 'Installed', x: 225 },
-      { key: 'N', text: 'Not installed', x: 277 },
-      { key: 'D', text: 'Duplicate', x: 343 }
+      { key: 'I', text: labels().statuses.I.map, x: left + 8 },
+      { key: 'N', text: labels().statuses.N.map, x: left + 73 },
+      { key: 'D', text: labels().statuses.D.map, x: left + 152 }
     ].forEach(function (item) {
       legend.append(
         svgElement('circle', {
@@ -287,10 +295,11 @@
           fill: colors[item.key]
         }),
         svgElement('text', {
+          class: 'map-legend-label',
           x: item.x + 5,
           y: top + 13,
           fill: '#c7e3f5',
-          'font-size': '8'
+          'font-size': '12'
         }, item.text)
       );
     });
@@ -316,7 +325,6 @@
   }
 
   function addMapPoints(svg, points, colors) {
-    const statusLabels = { I: 'Installed', N: 'Not installed', D: 'Duplicate' };
     const statusOrder = { I: 0, N: 1, D: 2 };
     points.slice().sort(function (first, second) {
       return statusOrder[first.status] - statusOrder[second.status];
@@ -340,9 +348,12 @@
         filter: 'url(#map-glow)'
       });
       const record = point.record;
-      const capacity = record.kva == null ? 'N/A' : record.kva + ' kVA';
+      const capacity = record.kva == null
+        ? labels().common.notAvailable
+        : record.kva + ' ' + labels().common.kva;
       dot.appendChild(svgElement('title', {},
-        (record.name || 'Unnamed DTR') + ' • ' + capacity + ' • ' + statusLabels[point.status]));
+        (record.name || labels().map.unnamedDtr) + labels().map.statusSeparator +
+          capacity + labels().map.statusSeparator + labels().statuses[point.status].map));
       svg.appendChild(dot);
     });
   }
@@ -361,7 +372,7 @@
         fill: '#8db4cf',
         'font-size': '14',
         role: 'status'
-      }, 'No GPS data'));
+      }, labels().map.noGps));
       svg.appendChild(data);
       return;
     }
@@ -377,9 +388,11 @@
       }));
     });
     addMapPoints(data, points, Yitran.config.colors);
+    const visibleWidth = Math.min(400, 200 * aspectRatio);
     const visibleHeight = Math.min(200, 400 / aspectRatio);
+    const cropX = (400 - visibleWidth) / 2;
     const cropY = (200 - visibleHeight) / 2;
-    addMapLegend(data, Yitran.config.colors, cropY + 6);
+    addMapLegend(data, Yitran.config.colors, cropX + visibleWidth - 226, cropY + 6);
     svg.appendChild(data);
   }
 
@@ -398,7 +411,7 @@
       height: '100%',
       preserveAspectRatio: 'xMidYMid slice',
       role: 'img',
-      'aria-label': 'Geographical footprint of subdivision DT records'
+      'aria-label': labels().map.accessibleName
     });
     svg.style.display = 'block';
     addMapDefinitions(svg);

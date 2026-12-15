@@ -3,6 +3,10 @@
   const Yitran = root.Yitran = root.Yitran || {};
   const svgNamespace = 'http://www.w3.org/2000/svg';
 
+  function labels() {
+    return Yitran.config.LABELS;
+  }
+
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -182,8 +186,10 @@
 
   function renderCapacity(metrics) {
     const body = document.getElementById('capacity-body');
-    const summary = element('div', 'm',
-      'Total Monitored Capacity: ' + Yitran.config.formatNumber(metrics.totalKva) + ' KVA');
+    const summary = element('div', 'm', Yitran.config.formatLabel(
+      labels().capacity.totalMonitored,
+      { capacity: Yitran.config.formatNumber(metrics.totalKva) }
+    ));
     const bars = element('div', 'cb');
 
     metrics.capacity.forEach(function (entry) {

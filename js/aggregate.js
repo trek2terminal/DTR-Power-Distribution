@@ -1,6 +1,7 @@
 /* Computes subdivision-specific dashboard metrics from normalised records. */
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
+  const labels = Yitran.config.LABELS;
 
   function countBy(items, getKey) {
     const counts = Object.create(null);
@@ -114,7 +115,7 @@
       .sort(function (first, second) { return second[1] - first[1]; })
       .slice(0, 5);
     const capacityCounts = countBy(rows, function (record) {
-      return Number.isFinite(record.kva) ? String(record.kva) : 'N/A';
+      return Number.isFinite(record.kva) ? String(record.kva) : labels.common.notAvailable;
     });
     const capacity = Object.entries(capacityCounts)
       .sort(function (first, second) { return second[1] - first[1]; })
@@ -159,10 +160,7 @@
         month: 'short',
         year: 'numeric'
       }).toUpperCase()
-      : 'NO DATE DATA';
-    const monthLabel = lastDate
-      ? lastDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
-      : '—';
+      : labels.common.noDateUpper;
     const counts = {
       I: installedRecords.length,
       N: notInstalledRecords.length,
@@ -190,14 +188,28 @@
       }, 1),
       hasDateData: hasDateData,
       monthAdds: monthAdds,
-      monthLabel: monthLabel,
       lastDate: lastDate,
       dataAsOf: dataAsOf,
       records: rows,
       statusGroups: [
-        { key: 'I', label: 'INSTALLED', count: installedRecords.length, description: 'Grid Capacity Active' },
-        { key: 'N', label: 'NOT INSTALLED', count: notInstalledRecords.length, description: 'Pending Setup' },
-        { key: 'D', label: 'DUPLICATES', count: duplicateRecords.length, description: 'Conflict Rate' }
+        {
+          key: 'I',
+          label: labels.statuses.I.label,
+          count: installedRecords.length,
+          description: labels.statuses.I.description
+        },
+        {
+          key: 'N',
+          label: labels.statuses.N.label,
+          count: notInstalledRecords.length,
+          description: labels.statuses.N.description
+        },
+        {
+          key: 'D',
+          label: labels.statuses.D.label,
+          count: duplicateRecords.length,
+          description: labels.statuses.D.description
+        }
       ]
     };
   }

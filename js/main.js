@@ -38,6 +38,23 @@
     });
   }
 
+  function applyStaticLabels() {
+    const labels = Yitran.config.LABELS;
+    document.querySelectorAll('[data-label],[data-label-alt]').forEach(function (element) {
+      const attribute = element.hasAttribute('data-label-alt') ? 'alt' : null;
+      const path = element.getAttribute(attribute ? 'data-label-alt' : 'data-label');
+      const label = path.split('.').reduce(function (value, key) {
+        return value && value[key];
+      }, labels);
+      if (typeof label !== 'string') {
+        throw new Error('Unknown dashboard label: ' + path);
+      }
+      if (attribute) element.setAttribute(attribute, label);
+      else element.textContent = label;
+    });
+  }
+
+  applyStaticLabels();
   Yitran.uiModals.init({ onFile: handleFile });
   bindDashboardActions();
 })(window);

@@ -53,3 +53,8 @@
   .hero-band{transition:none}
   .hero-flow animateMotion{display:none}
 }
+@media(max-width:599px){
+  .hero-callout-detail,.hero-center-kva,.hero-center-capacity,.hero-warning text{
+    font-size:22px!important;
+  }
+}

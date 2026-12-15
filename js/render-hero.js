@@ -2,6 +2,10 @@
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
   const svgNamespace = 'http://www.w3.org/2000/svg';
+
+  function labels() {
+    return Yitran.config.LABELS;
+  }
   const centerX = 400;
   const ringCenterY = 285;
   const sphereCenterY = 235;
@@ -277,7 +281,10 @@
     const band = svgElement('g', {
       class: 'hero-band hero-band-' + group.key.toLowerCase(),
       color: group.color,
-      'aria-label': group.label + ' status band'
+      'aria-label': Yitran.config.formatLabel(
+        labels().hero.statusBandAccessibleName,
+        { status: group.label }
+      )
     });
     const path = ringSegmentPath(fragment.start, fragment.end);
     const bottom = svgElement('g', { transform: 'translate(0 ' + extrusionY + ')' });
@@ -496,7 +503,7 @@
       class: 'hero-warning',
       transform: 'translate(' + point.x.toFixed(1) + ' ' + (point.y - 7).toFixed(1) + ')',
       filter: 'url(#hero-soft-glow)',
-      'aria-label': 'Duplicate warning'
+      'aria-label': labels().hero.duplicateWarning
     });
     warning.append(
       svgElement('path', {
@@ -584,6 +591,7 @@
 
     svg.append(
       svgElement('text', {
+        class: 'hero-center-count',
         x: centerX,
         y: '262',
         'text-anchor': 'middle',
@@ -593,6 +601,7 @@
         filter: 'url(#hero-soft-glow)'
       }, metrics.total),
       svgElement('text', {
+        class: 'hero-center-title',
         x: centerX,
         y: '294',
         'text-anchor': 'middle',
@@ -600,21 +609,23 @@
         'font-size': '24',
         'font-weight': '700',
         'letter-spacing': '1'
-      }, 'TOTAL DTs'),
+      }, labels().hero.totalDts),
       svgElement('text', {
+        class: 'hero-center-kva',
         x: centerX,
         y: '320',
         'text-anchor': 'middle',
         fill: '#c8e8f7',
         'font-size': '19'
-      }, Yitran.config.formatNumber(metrics.totalKva) + ' kVA'),
+      }, Yitran.config.formatNumber(metrics.totalKva) + ' ' + labels().common.kva),
       svgElement('text', {
+        class: 'hero-center-capacity',
         x: centerX,
         y: '338',
         'text-anchor': 'middle',
         fill: '#8db4cf',
         'font-size': '12'
-      }, 'TOTAL CAPACITY')
+      }, labels().hero.totalCapacity)
     );
   }
 
@@ -641,10 +652,14 @@
     const x = isInstalled ? 18 : 782;
     const titleY = isDuplicate ? 461 : 99;
     const alignment = isInstalled ? 'start' : 'end';
-    const title = group.count + (isInstalled ? ' INSTALLED' : isDuplicate ? ' DUPLICATES' : ' NOT INSTALLED');
-    let detail = group.percent + (isInstalled
-      ? ' • ' + Yitran.config.formatNumber(group.capacity) + ' KVA ACTIVE'
-      : isDuplicate ? ' ANOMALY DETECTED' : ' PENDING FIELD SETUP');
+    const title = group.count + ' ' + group.label;
+    const detailTemplate = isInstalled
+      ? labels().hero.activeDetail
+      : isDuplicate ? labels().hero.duplicateDetail : labels().hero.pendingDetail;
+    const detail = Yitran.config.formatLabel(detailTemplate, {
+      percent: group.percent,
+      capacity: Yitran.config.formatNumber(group.capacity)
+    });
 
     svg.appendChild(svgElement('path', {
       class: 'hero-leader hero-leader-' + group.key.toLowerCase(),
@@ -730,7 +745,7 @@
       height: '100%',
       preserveAspectRatio: 'xMidYMid meet',
       role: 'img',
-      'aria-label': 'Transformer status bands around a capacity sphere'
+      'aria-label': labels().hero.accessibleName
     });
     createDefinitions(svg, activeGroups);
     addOrbit(svg, 180, 360, 'hero-orbit hero-orbit-back');

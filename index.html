@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Power Distribution Overview – Yitran</title>
+  <title data-label="header.documentTitle"></title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
@@ -43,36 +43,36 @@
   <div class="dash" id="dashboard" hidden>
     <header class="hd" id="header">
       <div class="brand-block">
-        <div class="logo"><img src="assets/yitran-dark.png" alt="Yitran"></div>
-        <h1>POWER DISTRIBUTION OVERVIEW</h1>
-        <div class="s1"><span data-bind="subdivision" id="header-subdivision"></span> SUB-DIVISION - AGARTALA SECTOR // DCU INSTALLATION TELEMETRY</div>
+        <div class="logo"><img src="assets/yitran-dark.png" alt="" data-label-alt="common.logoAlt"></div>
+        <h1 data-label="header.title"></h1>
+        <div class="s1"><span data-bind="subdivision" id="header-subdivision"></span> <span data-label="header.subdivisionSuffix"></span></div>
         <div class="s2">
-          <span>DATA AS OF: <b id="header-date"></b></span>
-          <span>INSTALLATION RATE: <b id="header-installation-rate"></b></span>
-          <span>SOURCE: DCU INSTALLATION SURVEY</span>
+          <span><span data-label="header.dataAsOf"></span> <b id="header-date"></b></span>
+          <span><span data-label="header.installationRate"></span> <b id="header-installation-rate"></b></span>
+          <span data-label="header.source"></span>
         </div>
-        <button class="sw" type="button" data-action="change-subdivision">⇄ CHANGE SUB-DIVISION</button>
+        <button class="sw" type="button" data-action="change-subdivision"><span aria-hidden="true">⇄ </span><span data-label="kpi.changeSubdivision"></span></button>
       </div>
       <div class="kp">
-        <div>TOTAL REGISTERED:<b style="color:#3ad0ff"><span id="kpi-total"></span> DTs</b></div>
-        <div>INSTALLED:<b style="color:#2cff8a"><span id="kpi-installed"></span> (<span id="kpi-installed-pct"></span>)</b></div>
-        <div>NOT INSTALLED:<b style="color:#ff4a4a"><span id="kpi-not-installed"></span> (<span id="kpi-not-installed-pct"></span>)</b></div>
-        <div>DUPLICATES:<b style="color:#ffb02e"><span id="kpi-duplicates"></span> (<span id="kpi-duplicates-pct"></span>)</b></div>
-        <div>INSTALLED CAPACITY:<b style="color:#3ad0ff"><span id="kpi-capacity"></span> kVA</b></div>
+        <div><span data-label="kpi.registered"></span><b style="color:#3ad0ff"><span id="kpi-total"></span> <span data-label="common.dts"></span></b></div>
+        <div><span data-label="kpi.installed"></span><b style="color:#2cff8a"><span id="kpi-installed"></span> (<span id="kpi-installed-pct"></span>)</b></div>
+        <div><span data-label="kpi.notInstalled"></span><b style="color:#ff4a4a"><span id="kpi-not-installed"></span> (<span id="kpi-not-installed-pct"></span>)</b></div>
+        <div><span data-label="kpi.duplicates"></span><b style="color:#ffb02e"><span id="kpi-duplicates"></span> (<span id="kpi-duplicates-pct"></span>)</b></div>
+        <div><span data-label="kpi.capacity"></span><b style="color:#3ad0ff"><span id="kpi-capacity"></span> <span data-label="common.kva"></span></b></div>
       </div>
     </header>
     <main class="board">
       <aside class="col-left">
         <section class="p" id="assets">
-          <h3>TOTAL ASSETS MATRIX</h3>
+          <h3 data-label="panels.assets"></h3>
           <div class="panel-body" id="assets-body"></div>
         </section>
         <section class="p" id="reasons">
-          <h3>NOT INSTALLED REASONS (<span id="reasons-count"></span> DTs)</h3>
+          <h3><span data-label="panels.reasons"></span> (<span id="reasons-count"></span> <span data-label="common.dts"></span>)</h3>
           <div class="panel-body" id="reasons-body"></div>
         </section>
         <section class="p" id="recent">
-          <h3>RECENT ENTRIES (<span data-bind="subdivision" id="recent-subdivision"></span>)</h3>
+          <h3><span data-label="panels.recent"></span> (<span data-bind="subdivision" id="recent-subdivision"></span>)</h3>
           <div class="panel-body" id="recent-body"></div>
         </section>
       </aside>
@@ -81,37 +81,27 @@
       </section>
       <div class="bottom">
         <section class="p" id="spectrum">
-          <h3>FLUID SPECTRUM DISTRIBUTION</h3>
+          <h3 data-label="panels.spectrum"></h3>
           <div class="panel-body" id="spectrum-body"></div>
         </section>
         <section class="p" id="footprint">
-          <h3>GEOGRAPHICAL FOOTPRINT - AGARTALA SECTOR (<span data-bind="subdivision" id="footprint-subdivision"></span>)</h3>
+          <h3><span data-label="panels.footprint"></span> (<span data-bind="subdivision" id="footprint-subdivision"></span>)</h3>
           <div class="panel-body" id="footprint-body"></div>
         </section>
       </div>
       <aside class="col-right">
         <section class="p" id="status">
-          <h3>STATUS BREAKDOWN</h3>
+          <h3 data-label="panels.status"></h3>
           <div class="panel-body" id="status-body"></div>
         </section>
         <section class="p" id="capacity">
-          <h3>CAPACITY DISTRIBUTION (KVA)</h3>
+          <h3><span data-label="panels.capacity"></span> (<span data-label="common.kvaUpper"></span>)</h3>
           <div class="panel-body" id="capacity-body"></div>
         </section>
       </aside>
     </main>
-    <footer class="note" id="notes"></footer>
   </div>
-  <div class="ov" id="ov">
-    <div class="p md">
-    <div class="logo upload-logo"><img src="assets/yitran-dark.png" alt="Yitran"></div>
-      <h2>POWER DISTRIBUTION OVERVIEW</h2>
-      <div class="m">Upload the DCU installation report (.xlsx / .xls / .csv)</div>
-      <div class="dz" id="dz">Click or drop the Excel file here</div>
-      <input type="file" id="fi" accept=".xlsx,.xls,.csv" hidden>
-      <div class="er" id="er"></div>
-    </div>
-  </div>
+  <div class="ov" id="ov"></div>
   <script src="js/lib/xlsx.mini.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/parser.js"></script>

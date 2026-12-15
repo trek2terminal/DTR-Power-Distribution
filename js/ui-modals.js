@@ -3,6 +3,10 @@
   const Yitran = root.Yitran = root.Yitran || {};
   let handlers = {};
 
+  function labels() {
+    return Yitran.config.LABELS;
+  }
+
   function byId(id) {
     return document.getElementById(id);
   }
@@ -18,30 +22,30 @@
     const logo = makeElement('div', 'logo upload-logo');
     const image = document.createElement('img');
     image.src = 'assets/yitran-dark.png';
-    image.alt = 'Yitran';
+    image.alt = labels().common.logoAlt;
     logo.appendChild(image);
     return logo;
   }
 
   function buildUploadDialog() {
-    const dialog = makeElement('div', 'p md upload-dialog');
+    const dialog = makeElement('div', 'p md');
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'upload-heading');
     dialog.append(
       makeLogo(),
-      makeElement('h2', '', 'POWER DISTRIBUTION OVERVIEW')
+      makeElement('h2', '', labels().header.title)
     );
     dialog.lastChild.id = 'upload-heading';
     dialog.appendChild(makeElement('div', 'm upload-description',
-      'Upload the DCU installation report (.xlsx / .xls / .csv)'));
+      labels().modal.uploadDescription));
 
     const dropZone = makeElement('div', 'dz');
     dropZone.id = 'dz';
     dropZone.tabIndex = 0;
     dropZone.setAttribute('role', 'button');
-    dropZone.setAttribute('aria-label', 'Choose or drop an Excel or CSV report');
-    dropZone.appendChild(makeElement('span', 'dz-prompt', 'Click or drop the Excel file here'));
+    dropZone.setAttribute('aria-label', labels().modal.chooseFile);
+    dropZone.appendChild(makeElement('span', 'dz-prompt', labels().modal.filePrompt));
 
     const fileInfo = makeElement('div', 'upload-file-info');
     const fileName = makeElement('span', 'file-name');
@@ -51,7 +55,7 @@
     spinner.id = 'parse-spinner';
     spinner.hidden = true;
     spinner.setAttribute('role', 'status');
-    spinner.setAttribute('aria-label', 'Parsing report');
+    spinner.setAttribute('aria-label', labels().modal.parsingReport);
     fileInfo.append(fileName, spinner);
 
     const fileInput = document.createElement('input');
@@ -81,7 +85,9 @@
     if (spinner) spinner.hidden = !busy;
     if (dropZone) {
       dropZone.classList.toggle('loading', busy);
-      if (prompt) prompt.textContent = busy ? 'Parsing report…' : 'Click or drop the Excel file here';
+      if (prompt) {
+        prompt.textContent = busy ? labels().modal.parsing : labels().modal.filePrompt;
+      }
     }
   }
 
@@ -159,12 +165,17 @@
   function makeSubdivisionButton(group, onChoose) {
     const button = makeElement('button', 'sd-option');
     button.type = 'button';
-    button.setAttribute('aria-label', group.name + ', ' + group.count + ' DTs, ' +
-      (group.count ? (group.installed / group.count * 100).toFixed(1) : '0.0') + '% installed');
+    const percent = group.count ? (group.installed / group.count * 100).toFixed(1) : '0.0';
+    button.setAttribute('aria-label', Yitran.config.formatLabel(
+      labels().modal.subdivisionOption,
+      { name: group.name, count: group.count, percent: percent }
+    ));
     button.appendChild(makeElement('span', 'sd-name', group.name));
     button.appendChild(makeElement('small', 'sd-summary',
-      group.count + ' DTs · ' + (group.count ? (group.installed / group.count * 100).toFixed(1) : '0.0') +
-      '% installed'));
+      Yitran.config.formatLabel(labels().modal.subdivisionSummary, {
+        count: group.count,
+        percent: percent
+      })));
 
     const progress = makeElement('span', 'sd-progress');
     progress.setAttribute('role', 'progressbar');
@@ -186,12 +197,12 @@
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'subdivision-heading');
-    const heading = makeElement('h2', '', 'SELECT SUB-DIVISION');
+    const heading = makeElement('h2', '', labels().modal.selectSubdivision);
     heading.id = 'subdivision-heading';
     dialog.append(
       heading,
       makeElement('div', 'm subdivision-count',
-        records.length + ' records found. Choose a sub-division to continue.')
+        Yitran.config.formatLabel(labels().modal.subdivisionCount, { count: records.length }))
     );
 
     const groups = subdivisionCounts(records);
@@ -203,11 +214,11 @@
       }));
     });
     if (!groups.length) {
-      grid.appendChild(makeElement('div', 'm sd-empty', 'No sub-divisions were found.'));
+      grid.appendChild(makeElement('div', 'm sd-empty', labels().modal.noSubdivisions));
     }
 
     const footer = makeElement('div', 'modal-footer');
-    const uploadLink = makeElement('a', 'modal-link', 'UPLOAD NEW FILE');
+    const uploadLink = makeElement('a', 'modal-link', labels().modal.uploadNewFile);
     uploadLink.href = '#';
     uploadLink.addEventListener('click', function (event) {
       event.preventDefault();
