@@ -38,6 +38,17 @@
 .hero-callout-title,.hero-center-count,.hero-center-title,.hero-center-kva,.hero-center-capacity{
   font-family:var(--font-display);
 }
+.hero-center-count,.hero-center-kva{
+  font-variant-numeric:tabular-nums;
+}
+.hero-callout-title,.hero-callout-detail{
+  paint-order:stroke;
+  stroke:rgba(3,11,20,.85);
+  stroke-width:5px;
+  stroke-linejoin:round;
+  pointer-events:none;
+}
+.hero-leader,.hero-leader-dot{pointer-events:none}
 .hero-callout-detail{
   font-family:var(--font-mono);
 }
@@ -52,9 +63,4 @@
   }
   .hero-band{transition:none}
   .hero-flow animateMotion{display:none}
-}
-@media(max-width:599px){
-  .hero-callout-detail,.hero-center-kva,.hero-center-capacity,.hero-warning text{
-    font-size:22px!important;
-  }
 }

@@ -6,13 +6,14 @@
   function labels() {
     return Yitran.config.LABELS;
   }
-  const centerX = 400;
-  const ringCenterY = 285;
+  const centerX = 430;
+  const ringCenterY = 270;
   const sphereCenterY = 235;
-  const outerRx = 335;
-  const outerRy = 205;
-  const innerRx = 245;
-  const innerRy = 140;
+  const outerRx = 340;
+  const outerRy = 170;
+  const innerRx = 250;
+  const innerRy = 118;
+  const sphereRadius = 118;
   const centerRx = (outerRx + innerRx) / 2;
   const centerRy = (outerRy + innerRy) / 2;
   const extrusionY = 20;
@@ -590,7 +591,7 @@
     }));
     sphere.appendChild(svgElement('path', {
       class: 'hero-sphere-highlight',
-      d: 'M318 194 C333 145 368 120 411 119',
+      d: 'M348 194 C363 145 398 120 441 119',
       fill: 'none',
       stroke: '#e9fcff',
       'stroke-opacity': '.45',
@@ -599,7 +600,7 @@
     }));
 
     const transformer = svgElement('g', {
-      transform: 'translate(400 148)',
+      transform: 'translate(' + centerX + ' 148)',
       stroke: '#c4f5ff',
       fill: '#082a43',
       'stroke-width': '2',
@@ -624,10 +625,15 @@
         y: '262',
         'text-anchor': 'middle',
         fill: '#fff',
-        'font-size': '92',
+        'font-size': (sphereRadius * .78).toFixed(1),
         'font-weight': '700',
         filter: 'url(#hero-soft-glow)'
       });
+    const maxTextWidth = sphereRadius * 1.56;
+    if (Yitran.config.formatNumber(metrics.total).length * sphereRadius * .78 * .62 > maxTextWidth) {
+      count.setAttribute('textLength', maxTextWidth.toFixed(1));
+      count.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
     count.appendChild(svgElement('tspan', {
       class: 'hero-center-count-value',
       'data-count': metrics.total
@@ -638,13 +644,19 @@
         y: '320',
         'text-anchor': 'middle',
         fill: '#c8e8f7',
-        'font-size': '19'
+        'font-size': (sphereRadius * .16).toFixed(1)
       });
+    const formattedCapacity = Yitran.config.formatNumber(metrics.totalKva);
+    if ((formattedCapacity.length + labels().common.kva.length + 1) *
+        sphereRadius * .16 * .7 > maxTextWidth) {
+      capacity.setAttribute('textLength', maxTextWidth.toFixed(1));
+      capacity.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
     capacity.append(
       svgElement('tspan', {
         class: 'hero-center-kva-value',
         'data-count': metrics.totalKva
-      }, Yitran.config.formatNumber(metrics.totalKva)),
+      }, formattedCapacity),
       svgElement('tspan', {}, ' ' + labels().common.kva)
     );
     sphere.append(
@@ -655,7 +667,7 @@
         y: '294',
         'text-anchor': 'middle',
         fill: '#fff',
-        'font-size': '24',
+        'font-size': (sphereRadius * .2).toFixed(1),
         'font-weight': '700',
         'letter-spacing': '1'
       }, labels().hero.totalDts),
@@ -666,7 +678,7 @@
         y: '338',
         'text-anchor': 'middle',
         fill: '#8db4cf',
-        'font-size': '12'
+        'font-size': (sphereRadius * .1).toFixed(1)
       }, labels().hero.totalCapacity)
     );
     svg.appendChild(sphere);
@@ -679,21 +691,21 @@
 
   function leaderPath(group, anchor) {
     const routes = {
-      I: { start: { x: 204, y: 99 }, elbow: { x: 244, y: 99 } },
-      N: { start: { x: 722, y: 99 }, elbow: { x: 680, y: 99 } },
-      D: { start: { x: 622, y: 451 }, elbow: { x: 650, y: 451 } }
+      I: { start: { x: 206, y: 56 }, elbow: { x: 248, y: 56 } },
+      N: { start: { x: 654, y: 56 }, elbow: { x: 614, y: 56 } },
+      D: { start: { x: 654, y: 450 }, elbow: { x: 620, y: 450 } }
     };
     const route = routes[group.key];
     return 'M' + coordinate(route.start) + ' L' + coordinate(route.elbow) +
       ' L' + coordinate(anchor);
   }
 
-  function addCallout(svg, group) {
+  function addCallout(layer, group) {
     const anchor = calloutAnchor(group);
     const isInstalled = group.key === 'I';
     const isDuplicate = group.key === 'D';
-    const x = isInstalled ? 18 : 782;
-    const titleY = isDuplicate ? 461 : 99;
+    const x = isInstalled ? 20 : 840;
+    const titleY = isDuplicate ? 502 : 24;
     const alignment = isInstalled ? 'start' : 'end';
     const title = svgElement('text', {
       class: 'hero-callout-title hero-callout-' + group.key.toLowerCase(),
@@ -722,7 +734,7 @@
       capacity: Yitran.config.formatNumber(group.capacity)
     });
 
-    svg.appendChild(svgElement('path', {
+    layer.appendChild(svgElement('path', {
       class: 'hero-leader hero-leader-' + group.key.toLowerCase(),
       'data-status-key': group.key,
       d: leaderPath(group, anchor),
@@ -733,7 +745,7 @@
       'stroke-width': '1.5',
       filter: 'url(#hero-soft-glow)'
     }));
-    svg.appendChild(svgElement('circle', {
+    layer.appendChild(svgElement('circle', {
       class: 'hero-leader-dot',
       'data-status-key': group.key,
       cx: anchor.x.toFixed(1),
@@ -744,19 +756,29 @@
       'stroke-width': '1',
       filter: 'url(#hero-glow)'
     }));
-    svg.append(
+    layer.append(
       title,
       svgElement('text', {
         class: 'hero-callout-detail',
         'data-status-key': group.key,
         x: x,
-        y: titleY + 19,
+        y: titleY + 20,
         'text-anchor': alignment,
         fill: group.color,
         'font-size': '14',
         filter: 'url(#hero-soft-glow)'
       }, detail)
     );
+  }
+
+  function heroSummary(metrics) {
+    const statuses = metrics.statusGroups.map(function (group) {
+      return group.label + ' ' + Yitran.config.formatNumber(group.count);
+    }).join('; ');
+    return labels().hero.accessibleName + '. ' +
+      labels().hero.totalDts + ': ' + Yitran.config.formatNumber(metrics.total) + '. ' +
+      statuses + '. ' + labels().hero.totalCapacity + ': ' +
+      Yitran.config.formatNumber(metrics.totalKva) + ' ' + labels().common.kva + '.';
   }
 
   function renderHero(metrics) {
@@ -795,12 +817,12 @@
     });
 
     const svg = svgElement('svg', {
-      viewBox: '0 0 800 520',
+      viewBox: '0 0 860 540',
       width: '100%',
       height: '100%',
       preserveAspectRatio: 'xMidYMid meet',
       role: 'img',
-      'aria-label': labels().hero.accessibleName
+      'aria-label': heroSummary(metrics)
     });
     createDefinitions(svg, activeGroups);
     addOrbit(svg, 180, 360, 'hero-orbit hero-orbit-back');

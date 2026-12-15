@@ -198,18 +198,37 @@
       { capacity: Yitran.config.formatNumber(metrics.totalKva) }
     ));
     const bars = element('div', 'cb chart-bars');
+    const axisTitle = element('span', 'cb-axis-title', labels().common.kva);
+    axisTitle.setAttribute('aria-hidden', 'true');
+    bars.appendChild(axisTitle);
+
+    const gridlines = element('div', 'cb-gridlines');
+    gridlines.setAttribute('aria-hidden', 'true');
+    [0, 25, 50, 75, 100].forEach(function (position) {
+      const line = element('span', position === 0 ? 'cb-gridline is-baseline' : 'cb-gridline');
+      line.style.bottom = position + '%';
+      gridlines.appendChild(line);
+    });
+    bars.appendChild(gridlines);
 
     metrics.capacity.forEach(function (entry) {
       const column = element('div', 'cb-column');
       const percent = metrics.total ? entry[1] / metrics.total * 100 : 0;
+      const barScale = metrics.capacityMaxCount ? entry[1] / metrics.capacityMaxCount : 0;
+      const barHeight = (barScale * 100).toFixed(2) + '%';
       column.setAttribute('data-count', entry[1]);
       column.setAttribute('data-percent', percent);
+      column.style.setProperty('--bar-height', barHeight);
       column.setAttribute('data-motion-tooltip',
         entry[0] + ' • ' + entry[1] + ' (' + percent.toFixed(1) + '%)');
-      column.appendChild(element('b', '', entry[1]));
+      const plot = element('div', 'cb-plot');
+      const barArea = element('div', 'cb-bar-area');
+      barArea.appendChild(element('b', 'cb-value', entry[1]));
       const bar = element('i', 'cb-bar');
-      bar.style.height = entry[1] / metrics.capacityMaxCount * 100 + '%';
-      column.append(bar, element('span', 'cb-label', entry[0]));
+      bar.style.height = barHeight;
+      barArea.appendChild(bar);
+      plot.appendChild(barArea);
+      column.append(plot, element('span', 'cb-label', entry[0]));
       bars.appendChild(column);
     });
     bars.appendChild(renderSparkle());

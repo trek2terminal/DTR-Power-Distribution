@@ -90,7 +90,7 @@
     body.replaceChildren(spectrum, legend);
   }
 
-  function mapRecords(records, aspectRatio) {
+  function mapRecords(records) {
     const valid = records.filter(function (record) {
       return Number.isFinite(record.lat) && Number.isFinite(record.lon) &&
         record.lat >= -90 && record.lat <= 90 &&
@@ -98,19 +98,15 @@
     });
     if (!valid.length) return [];
 
-    const ratio = Number.isFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : 2;
-    const visibleWidth = Math.min(400, 200 * ratio);
-    const visibleHeight = Math.min(200, 400 / ratio);
-    const cropX = (400 - visibleWidth) / 2;
-    const cropY = (200 - visibleHeight) / 2;
-    const paddingX = visibleWidth * .08;
-    const paddingY = visibleHeight * .08;
-    const availableWidth = visibleWidth - paddingX * 2;
-    const availableHeight = visibleHeight - paddingY * 2;
+    const paddingX = 400 * .08;
+    const paddingY = 200 * .08;
+    const availableWidth = 400 - paddingX * 2;
+    const availableHeight = 200 - paddingY * 2;
     const meanLatitude = valid.reduce(function (sum, record) {
       return sum + record.lat;
     }, 0) / valid.length;
-    const longitudeScale = Math.cos(meanLatitude * Math.PI / 180);
+    const rawLongitudeScale = Math.cos(meanLatitude * Math.PI / 180);
+    const longitudeScale = Math.abs(rawLongitudeScale) < .000001 ? 0 : rawLongitudeScale;
     const projected = valid.map(function (record) {
       return { record: record, east: record.lon * longitudeScale, north: record.lat };
     });
@@ -120,18 +116,21 @@
     const maxNorth = Math.max.apply(null, projected.map(function (point) { return point.north; }));
     const rangeEast = maxEast - minEast;
     const rangeNorth = maxNorth - minNorth;
-    const scale = Math.min(
-      rangeEast ? availableWidth / rangeEast : Infinity,
-      rangeNorth ? availableHeight / rangeNorth : Infinity
-    );
+    const scale = rangeEast || rangeNorth
+      ? Math.min(
+        rangeEast ? availableWidth / rangeEast : Infinity,
+        rangeNorth ? availableHeight / rangeNorth : Infinity
+      )
+      : 1;
     const mapScale = Number.isFinite(scale) ? scale : 1;
     const drawnWidth = rangeEast * mapScale;
     const drawnHeight = rangeNorth * mapScale;
-    const offsetX = cropX + paddingX + (availableWidth - drawnWidth) / 2;
-    const offsetY = cropY + paddingY + (availableHeight - drawnHeight) / 2;
+    const offsetX = paddingX + (availableWidth - drawnWidth) / 2;
+    const offsetY = paddingY + (availableHeight - drawnHeight) / 2;
 
-    return projected.map(function (point) {
+    return projected.map(function (point, index) {
       return {
+        index: index,
         record: point.record,
         status: point.record.status,
         x: offsetX + (point.east - minEast) * mapScale,
@@ -153,7 +152,7 @@
       return Math.atan2(first.y - centroid.y, first.x - centroid.x) -
         Math.atan2(second.y - centroid.y, second.x - centroid.x);
     });
-    const roadCount = Math.min(10, Math.max(6, Math.round(sorted.length / 25) + 4));
+    const roadCount = Math.min(4, Math.max(3, Math.round(sorted.length / 25) + 2));
     const roads = [];
     const seenPairs = Object.create(null);
     for (let index = 0; index < roadCount; index++) {
@@ -219,6 +218,18 @@
       definitions.appendChild(pattern);
     });
 
+    const vignette = svgElement('radialGradient', {
+      id: 'map-vignette',
+      cx: '50%',
+      cy: '46%',
+      r: '76%'
+    });
+    vignette.append(
+      svgElement('stop', { offset: '55%', 'stop-color': '#030b14', 'stop-opacity': '0' }),
+      svgElement('stop', { offset: '100%', 'stop-color': '#030b14', 'stop-opacity': '.58' })
+    );
+    definitions.appendChild(vignette);
+
     [
       { id: 'map-glow', deviation: '1.6' },
       { id: 'map-heat-glow', deviation: '6' }
@@ -261,72 +272,49 @@
         d: 'M244 20 C278 5 331 13 365 34 C386 48 382 72 355 78 C328 84 306 68 281 79 C255 89 226 70 223 51 C220 36 228 27 244 20 Z',
         fill: '#0a3a2e',
         'fill-opacity': '.4'
+      }),
+      svgElement('rect', {
+        width: '400',
+        height: '200',
+        fill: 'url(#map-vignette)',
+        'pointer-events': 'none'
       })
     );
   }
 
-  function addMapLegend(svg, colors, left, top) {
-    const width = 220;
-    const legend = svgElement('g', {
-      class: 'map-legend',
-      'aria-label': labels().map.legend
+  function createMapLegend() {
+    const legend = element('div', 'map-legend');
+    const variants = { I: 'chip-green', N: 'chip-red', D: 'chip-amber' };
+    legend.setAttribute('role', 'group');
+    legend.setAttribute('aria-label', labels().map.legend);
+    ['I', 'N', 'D'].forEach(function (key) {
+      legend.appendChild(element('span', 'chip ' + variants[key] + ' map-legend-chip',
+        labels().statuses[key].map));
     });
-    legend.appendChild(svgElement('rect', {
-      x: left,
-      y: top,
-      width: width,
-      height: '21',
-      rx: '2',
-      fill: '#04101c',
-      'fill-opacity': '.82',
-      stroke: '#1c4f73',
-      'stroke-opacity': '.5',
-      'stroke-width': '.6'
-    }));
-    [
-      { key: 'I', text: labels().statuses.I.map, x: left + 8 },
-      { key: 'N', text: labels().statuses.N.map, x: left + 73 },
-      { key: 'D', text: labels().statuses.D.map, x: left + 152 }
-    ].forEach(function (item) {
-      legend.append(
-        svgElement('circle', {
-          cx: item.x,
-          cy: top + 10,
-          r: '2.6',
-          fill: colors[item.key]
-        }),
-        svgElement('text', {
-          class: 'map-legend-label',
-          x: item.x + 5,
-          y: top + 13,
-          fill: '#c7e3f5',
-          'font-size': '12'
-        }, item.text)
-      );
-    });
-    svg.appendChild(legend);
+    return legend;
   }
 
   function addMapHeat(svg, points, colors) {
     const heat = svgElement('g', {
       filter: 'url(#map-heat-glow)',
-      opacity: '.35',
+      opacity: '.10',
+      style: 'mix-blend-mode:normal',
       'aria-hidden': 'true'
     });
     points.forEach(function (point) {
       heat.appendChild(svgElement('circle', {
         cx: point.x.toFixed(1),
         cy: point.y.toFixed(1),
-        r: '14',
+        r: '12',
         fill: colors[point.status],
-        'fill-opacity': '.18'
+        'fill-opacity': '.4'
       }));
     });
     svg.appendChild(heat);
   }
 
-  function addMapPoints(svg, points, colors) {
-    const statusOrder = { I: 0, N: 1, D: 2 };
+  function addMapPoints(svg, points, colors, dotRadius) {
+    const statusOrder = { I: 0, D: 1, N: 2 };
     points.slice().sort(function (first, second) {
       return statusOrder[first.status] - statusOrder[second.status];
     }).forEach(function (point) {
@@ -341,19 +329,31 @@
         pointGroup.appendChild(svgElement('circle', {
           cx: point.x.toFixed(1),
           cy: point.y.toFixed(1),
-          r: '6',
+          r: (dotRadius * 2).toFixed(2),
           fill: colors[point.status],
-          'fill-opacity': '.38',
+          'fill-opacity': '.24',
           filter: 'url(#map-glow)'
         }));
+      }
+      const ping = svgElement('circle', {
+        class: 'map-ping' + (isAnomaly ? ' is-idle' : ''),
+        cx: point.x.toFixed(1),
+        cy: point.y.toFixed(1),
+        r: (dotRadius * 1.8).toFixed(2),
+        color: colors[point.status]
+      });
+      if (isAnomaly) {
+        ping.style.animationDelay = (1 + point.index % 6 * .8).toFixed(1) + 's';
       }
       const dot = svgElement('circle', {
         class: 'map-point-dot',
         cx: point.x.toFixed(1),
         cy: point.y.toFixed(1),
-        r: '2.6',
+        r: dotRadius.toFixed(2),
         fill: colors[point.status],
-        filter: 'url(#map-glow)'
+        stroke: '#030b14',
+        'stroke-width': '1',
+        'vector-effect': 'non-scaling-stroke'
       });
       const record = point.record;
       const capacity = record.kva == null
@@ -362,15 +362,9 @@
       const tooltip = (record.name || labels().map.unnamedDtr) +
         labels().map.statusSeparator + capacity +
         labels().map.statusSeparator + labels().statuses[point.status].map;
-      pointGroup.setAttribute('data-motion-tooltip', tooltip);
+      pointGroup.setAttribute('data-map-tooltip', tooltip);
       pointGroup.append(
-        svgElement('circle', {
-          class: 'map-ping',
-          cx: point.x.toFixed(1),
-          cy: point.y.toFixed(1),
-          r: '4',
-          color: colors[point.status]
-        }),
+        ping,
         dot,
         svgElement('title', {}, tooltip)
       );
@@ -378,11 +372,11 @@
     });
   }
 
-  function drawMapData(svg, metrics, aspectRatio) {
+  function drawMapData(svg, metrics, dotRadius) {
     const existing = svg.querySelector('.map-data');
     if (existing) existing.remove();
     const data = svgElement('g', { class: 'map-data' });
-    const points = mapRecords(metrics.records, aspectRatio);
+    const points = mapRecords(metrics.records);
     if (!points.length) {
       data.appendChild(svgElement('text', {
         class: 'map-empty',
@@ -397,23 +391,94 @@
       return;
     }
 
-    addMapHeat(data, points, Yitran.config.colors);
     mainRoads(points).forEach(function (road) {
       data.appendChild(svgElement('path', {
         d: road,
         fill: 'none',
         stroke: '#65a9c2',
-        'stroke-opacity': '.55',
-        'stroke-width': '1.2'
+        'stroke-opacity': '.34',
+        'stroke-width': '1'
       }));
     });
-    addMapPoints(data, points, Yitran.config.colors);
-    const visibleWidth = Math.min(400, 200 * aspectRatio);
-    const visibleHeight = Math.min(200, 400 / aspectRatio);
-    const cropX = (400 - visibleWidth) / 2;
-    const cropY = (200 - visibleHeight) / 2;
-    addMapLegend(data, Yitran.config.colors, cropX + visibleWidth - 226, cropY + 6);
+    addMapHeat(data, points, Yitran.config.colors);
+    addMapPoints(data, points, Yitran.config.colors, dotRadius);
     svg.appendChild(data);
+  }
+
+  function bindMapHitTesting(svg, container) {
+    let activePoint = null;
+    let tooltipActive = false;
+    let mapPoints = [];
+
+    function refreshPoints() {
+      mapPoints = Array.from(svg.querySelectorAll('.map-point')).map(function (point) {
+        return {
+          element: point,
+          x: Number(point.dataset.mapX),
+          y: Number(point.dataset.mapY)
+        };
+      });
+    }
+
+    function dispatchTooltipEvent(type, event, relatedTarget) {
+      svg.dispatchEvent(new root.PointerEvent(type, {
+        bubbles: true,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        pointerType: event.pointerType,
+        relatedTarget: relatedTarget
+      }));
+    }
+
+    function clearActivePoint(event) {
+      if (activePoint) activePoint.classList.remove('is-hit');
+      activePoint = null;
+      if (tooltipActive) {
+        dispatchTooltipEvent('pointerout', event, container);
+        svg.removeAttribute('data-motion-tooltip');
+        tooltipActive = false;
+      }
+    }
+
+    svg.addEventListener('pointermove', function (event) {
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      const pointer = svg.createSVGPoint();
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      const local = pointer.matrixTransform(matrix.inverse());
+      const scale = Math.sqrt(matrix.a * matrix.a + matrix.b * matrix.b);
+      if (!scale) return;
+      const maxDistance = 10 / scale;
+      const nearest = mapPoints.reduce(function (result, point) {
+        const dx = point.x - local.x;
+        const dy = point.y - local.y;
+        const distance = dx * dx + dy * dy;
+        return distance <= result.distance
+          ? { point: point.element, distance: distance }
+          : result;
+      }, { point: null, distance: maxDistance * maxDistance + 1 });
+      const nextPoint = nearest.distance <= maxDistance * maxDistance ? nearest.point : null;
+      if (nextPoint === activePoint) return;
+      if (activePoint) activePoint.classList.remove('is-hit');
+      if (tooltipActive) {
+        dispatchTooltipEvent('pointerout', event, container);
+        svg.removeAttribute('data-motion-tooltip');
+        tooltipActive = false;
+      }
+      activePoint = nextPoint;
+      if (!nextPoint) {
+        clearActivePoint(event);
+        return;
+      }
+      nextPoint.classList.add('is-hit');
+      svg.dataset.motionTooltip = nextPoint.dataset.mapTooltip;
+      dispatchTooltipEvent('pointerover', event, null);
+      tooltipActive = true;
+    });
+    svg.addEventListener('pointerleave', clearActivePoint);
+    container.addEventListener('pointerleave', clearActivePoint);
+    return refreshPoints;
   }
 
   function renderFootprint(metrics) {
@@ -425,22 +490,29 @@
     document.getElementById('footprint-subdivision').textContent =
       metrics.shortSubDivision.replace(' ', '-');
 
+    const container = element('div', 'map-container');
     const svg = svgElement('svg', {
       viewBox: '0 0 400 200',
       width: '100%',
       height: '100%',
-      preserveAspectRatio: 'xMidYMid slice',
+      preserveAspectRatio: 'xMidYMid meet',
       role: 'img',
       'aria-label': labels().map.accessibleName
     });
     svg.style.display = 'block';
     addMapDefinitions(svg);
-    body.replaceChildren(svg);
+    container.append(svg, createMapLegend());
+    body.replaceChildren(container);
+    const refreshHitPoints = bindMapHitTesting(svg, container);
 
     const redraw = function () {
-      const bounds = body.getBoundingClientRect();
+      const bounds = container.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
-      drawMapData(svg, metrics, bounds.width / bounds.height);
+      const scale = Math.min(bounds.width / 400, bounds.height / 200);
+      const renderedWidth = 400 * scale;
+      const radiusPx = Math.max(1.6, Math.min(3.2, renderedWidth / 220));
+      drawMapData(svg, metrics, radiusPx / scale);
+      refreshHitPoints();
     };
     if (metrics.records.some(function (record) {
       return Number.isFinite(record.lat) && Number.isFinite(record.lon) &&

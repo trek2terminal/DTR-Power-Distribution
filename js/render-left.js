@@ -117,6 +117,7 @@
     svg.appendChild(curve);
 
     const endpoint = svgElement('circle');
+    endpoint.setAttribute('class', 'assets-curve-endpoint');
     endpoint.setAttribute('cx', last.x.toFixed(1));
     endpoint.setAttribute('cy', last.y.toFixed(1));
     endpoint.setAttribute('r', '2.5');

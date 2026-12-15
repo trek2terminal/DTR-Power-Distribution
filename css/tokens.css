@@ -92,6 +92,9 @@
   --d-ripple:500ms;
   --d-mesh-flow:3s;
   --d-map-ripple:600ms;
+  --d-map-radar:10s;
+  --d-map-idle-ping:5s;
+  --d-sparkle-rotation:20s;
   --d-icon-reveal:300ms;
   --d-callout-reveal:300ms;
   --d-sphere-breathe:6s;
