@@ -1,0 +1,13 @@
+/* Upload and sub-division selection modal styles. */
+.ov{position:fixed;inset:0;z-index:9;background:#02080fd9;display:flex;align-items:center;justify-content:center;padding:16px}
+.md{max-width:520px;width:100%;text-align:center;padding:26px}
+.md h2{margin:0 0 6px;letter-spacing:1.5px;font-size:22px}
+.upload-logo{justify-content:center;margin-bottom:10px}
+.dz{border:2px dashed var(--ln);padding:34px 14px;margin:16px 0;cursor:pointer;color:var(--mu);font-size:15px}
+.dz:hover,.dz.on{border-color:var(--cy);background:#3ad0ff14;color:#fff}
+.sd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sd button{background:#0d3350aa;border:1px solid var(--ln);color:#fff;font:inherit;padding:14px 6px;cursor:pointer;font-size:20px;font-weight:700;letter-spacing:1px}
+.sd button small{display:block;font-size:12px;color:var(--mu);font-weight:400}
+.sd button:hover{border-color:var(--cy);box-shadow:0 0 14px #3ad0ff77;background:#3ad0ff22}
+.er{color:var(--rd);font-size:13px;margin-top:8px}
+.nt{color:var(--mu);font-size:11px;margin-top:10px;line-height:1.5}
