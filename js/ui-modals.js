@@ -1,7 +1,6 @@
 /* Builds accessible upload and sub-division dialogs and manages their interactions. */
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
-  const svgNamespace = 'http://www.w3.org/2000/svg';
   let handlers = {};
 
   function byId(id) {
@@ -17,24 +16,10 @@
 
   function makeLogo() {
     const logo = makeElement('div', 'logo upload-logo');
-    const svg = document.createElementNS(svgNamespace, 'svg');
-    svg.setAttribute('width', '34');
-    svg.setAttribute('height', '34');
-    svg.setAttribute('viewBox', '0 0 40 40');
-    svg.setAttribute('aria-hidden', 'true');
-
-    [
-      { tag: 'circle', attributes: { cx: '20', cy: '20', r: '17', fill: 'none', stroke: '#ff8a2a', 'stroke-width': '3' } },
-      { tag: 'circle', attributes: { cx: '20', cy: '20', r: '9', fill: 'none', stroke: '#3ad0ff', 'stroke-width': '3' } },
-      { tag: 'circle', attributes: { cx: '20', cy: '20', r: '3.5', fill: '#fff' } }
-    ].forEach(function (shape) {
-      const circle = document.createElementNS(svgNamespace, shape.tag);
-      Object.keys(shape.attributes).forEach(function (name) {
-        circle.setAttribute(name, shape.attributes[name]);
-      });
-      svg.appendChild(circle);
-    });
-    logo.append(svg, document.createTextNode('YITRAN'));
+    const image = document.createElement('img');
+    image.src = 'assets/yitran-dark.png';
+    image.alt = 'Yitran';
+    logo.appendChild(image);
     return logo;
   }
 

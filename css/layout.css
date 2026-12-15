@@ -5,6 +5,7 @@
 .brand-block{flex:1 1 auto;min-width:0}
 .kp{flex:0 0 auto}
 .logo{display:flex;align-items:center;gap:6px;font-weight:700;font-size:20px;color:var(--cy);letter-spacing:1px}
+.brand-block .logo img{display:block;width:auto;height:38px}
 h1{margin:0;font-size:34px;letter-spacing:1px;line-height:1.05;text-shadow:0 0 18px #3ad0ff66}
 .s1{color:#c7e3f5;font-size:15px;letter-spacing:.6px;margin-top:4px}
 .s2{color:var(--mu);font-size:12px;margin-top:6px;display:flex;gap:26px;flex-wrap:wrap}
