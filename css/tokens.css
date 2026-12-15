@@ -10,10 +10,19 @@
   --border-strong:rgba(58,208,255,.6);
   --cyan:#3ad0ff;
   --cyan-soft:#7fe6ff;
+  --cyan-bright:#5fe0ff;
+  --cyan-action:#2fb9f0;
   --green:#2cff8a;
   --red:#ff4a5a;
   --amber:#ffb02e;
   --orange:#ff8a2a;
+  --ink-on-cyan:#03212f;
+  --overlay-bg:rgba(2,8,15,.72);
+  --selection-bg:rgba(58,208,255,.35);
+  --scrollbar-thumb:rgba(58,208,255,.45);
+  --scrollbar-thumb-hover:rgba(58,208,255,.65);
+  --card-spotlight:rgba(58,208,255,.10);
+  --white-glint:rgba(255,255,255,.45);
   --text:#e9f6ff;
   --text-dim:#a9c6da;
   --text-mute:#6f93ab;
@@ -66,6 +75,12 @@
   --d-slow:600ms;
   --d-draw:1200ms;
   --d-node-pulse:2.5s;
+  --d-sheen:700ms;
+  --d-border:8s;
+  --d-modal-exit:200ms;
+  --d-marching:1s;
+  --d-tooltip:120ms;
+  --d-toast:4s;
   --stagger:60ms;
 
   --z-bg:0;

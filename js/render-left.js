@@ -179,7 +179,7 @@
 
   function renderRecent(metrics) {
     const body = document.getElementById('recent-body');
-    const colors = Yitran.config.colors;
+    const variants = { I: 'chip-green', N: 'chip-red', D: 'chip-amber' };
     document.getElementById('recent-subdivision').textContent =
       metrics.shortSubDivision.replace(' ', '-');
 
@@ -206,10 +206,8 @@
       row.appendChild(element('td', '', record.kva == null
         ? labels().common.notAvailable
         : record.kva + ' ' + labels().common.kva));
-      const status = element('span', 'tag', labels().statuses[record.status].recent);
-      status.style.color = colors[record.status];
-      status.style.borderColor = colors[record.status];
-      status.style.backgroundColor = colors[record.status] + '14';
+      const status = element('span', 'chip ' + variants[record.status],
+        labels().statuses[record.status].recent);
       const statusCell = element('td');
       statusCell.appendChild(status);
       row.appendChild(statusCell);

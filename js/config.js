@@ -1,7 +1,7 @@
 /* Dashboard colours, labels, column aliases, and shared formatting helpers. */
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
-  const colors = { I: '#2cff8a', N: '#ff4a4a', D: '#ffb02e' };
+  const colors = { I: '#2cff8a', N: '#ff4a5a', D: '#ffb02e' };
   const LABELS = {
     landing: {
       uploadButton: 'Upload file',
@@ -46,7 +46,9 @@
       subdivisionSuffix: 'SUB-DIVISION - AGARTALA SECTOR // DCU INSTALLATION TELEMETRY',
       dataAsOf: 'DATA AS OF:',
       installationRate: 'INSTALLATION RATE:',
-      source: 'SOURCE: DCU INSTALLATION SURVEY'
+      source: 'SOURCE: DCU INSTALLATION SURVEY',
+      dashboardActions: 'Dashboard actions',
+      print: 'Print dashboard'
     },
     kpi: {
       registered: 'TOTAL REGISTERED:',
@@ -111,6 +113,8 @@
       chooseFile: 'Choose or drop an Excel or CSV report',
       parsingReport: 'Parsing report',
       selectSubdivision: 'SELECT SUB-DIVISION',
+      closeDialog: 'Close dialog',
+      cancel: 'CANCEL',
       subdivisionCount: '{count} records found. Choose a sub-division to continue.',
       subdivisionOption: '{name}, {count} DTs, {percent}% installed',
       subdivisionSummary: '{count} DTs · {percent}% installed',

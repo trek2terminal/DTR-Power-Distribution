@@ -1,7 +1,9 @@
-/* Builds accessible upload and sub-division dialogs and manages their interactions. */
+/* Builds shared upload and subdivision modals and manages their focus and actions. */
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
   let handlers = {};
+  let previousFocus = null;
+  let toastTimer = null;
 
   function labels() {
     return Yitran.config.LABELS;
@@ -19,7 +21,7 @@
   }
 
   function makeLogo() {
-    const logo = makeElement('div', 'logo upload-logo');
+    const logo = makeElement('div', 'appbar-brand modal-brand');
     const image = document.createElement('img');
     image.src = 'assets/yitran-dark.png';
     image.alt = labels().common.logoAlt;
@@ -27,25 +29,49 @@
     return logo;
   }
 
-  function buildUploadDialog() {
-    const dialog = makeElement('div', 'p md');
+  function makeCloseButton() {
+    const button = makeElement('button', 'btn btn-icon btn-ghost modal-close', '×');
+    button.type = 'button';
+    button.setAttribute('aria-label', labels().modal.closeDialog);
+    return button;
+  }
+
+  function makeHeader(title, headingId, includeLogo) {
+    const header = makeElement('header', 'modal-header');
+    if (includeLogo) header.appendChild(makeLogo());
+    const heading = makeElement('h2', 'card-title', title);
+    heading.id = headingId;
+    header.append(heading, makeCloseButton());
+    return header;
+  }
+
+  function addLiveBorder(dialog) {
+    const border = makeElement('span', 'card-live-border');
+    border.setAttribute('aria-hidden', 'true');
+    dialog.appendChild(border);
+  }
+
+  function makeUploadDialog() {
+    const dialog = makeElement('section', 'modal card card-live upload-modal');
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'upload-heading');
-    dialog.append(
-      makeLogo(),
-      makeElement('h2', '', labels().header.title)
-    );
-    dialog.lastChild.id = 'upload-heading';
-    dialog.appendChild(makeElement('div', 'm upload-description',
+    addLiveBorder(dialog);
+    dialog.appendChild(makeHeader(labels().header.title, 'upload-heading', true));
+
+    const body = makeElement('div', 'modal-body');
+    body.appendChild(makeElement('p', 'upload-description',
       labels().modal.uploadDescription));
 
-    const dropZone = makeElement('div', 'dz');
+    const dropZone = makeElement('div', 'dropzone upload-dropzone');
     dropZone.id = 'dz';
     dropZone.tabIndex = 0;
     dropZone.setAttribute('role', 'button');
     dropZone.setAttribute('aria-label', labels().modal.chooseFile);
-    dropZone.appendChild(makeElement('span', 'dz-prompt', labels().modal.filePrompt));
+    dropZone.append(
+      makeElement('span', 'dropzone-icon', '↑'),
+      makeElement('span', 'dropzone-prompt dz-prompt', labels().modal.filePrompt)
+    );
 
     const fileInfo = makeElement('div', 'upload-file-info');
     const fileName = makeElement('span', 'file-name');
@@ -64,13 +90,72 @@
     fileInput.accept = '.xlsx,.xls,.csv';
     fileInput.hidden = true;
 
-    const error = makeElement('div', 'er');
+    const error = makeElement('div', 'modal-error');
     error.id = 'er';
     error.hidden = true;
     error.setAttribute('role', 'alert');
     error.setAttribute('aria-live', 'assertive');
-    dialog.append(dropZone, fileInfo, fileInput, error);
+    body.append(dropZone, fileInfo, fileInput, error);
+
+    const footer = makeElement('footer', 'modal-footer');
+    footer.appendChild(makeElement('span', 'chip chip-green', labels().landing.browserOnly));
+    const cancel = makeElement('button', 'btn btn-ghost modal-cancel', labels().modal.cancel);
+    cancel.type = 'button';
+    footer.appendChild(cancel);
+    dialog.append(body, footer);
     return dialog;
+  }
+
+  function focusPreviousElement() {
+    const focusTarget = previousFocus;
+    previousFocus = null;
+    if (focusTarget && focusTarget.isConnected && !focusTarget.closest('[hidden]')) {
+      focusTarget.focus();
+    }
+  }
+
+  function finishClose(overlay, afterClose, restoreFocus) {
+    overlay.hidden = true;
+    overlay.classList.remove('is-closing');
+    overlay.replaceChildren();
+    if (afterClose) afterClose();
+    if (restoreFocus !== false) focusPreviousElement();
+    else previousFocus = null;
+  }
+
+  function closeOverlay(afterClose, restoreFocus) {
+    const overlay = byId('ov');
+    const dialog = overlay && overlay.querySelector('.modal');
+    if (!overlay || !dialog || overlay.classList.contains('is-closing')) return;
+
+    overlay.classList.add('is-closing');
+    const finish = function (event) {
+      if (event.target !== dialog ||
+          event.animationName !== 'modal-exit' ||
+          overlay.querySelector('.modal') !== dialog ||
+          !overlay.classList.contains('is-closing')) return;
+      dialog.removeEventListener('animationend', finish);
+      finishClose(overlay, afterClose, restoreFocus);
+    };
+    dialog.addEventListener('animationend', finish);
+    if (root.getComputedStyle(dialog).animationName === 'none') {
+      dialog.removeEventListener('animationend', finish);
+      finishClose(overlay, afterClose, restoreFocus);
+    }
+  }
+
+  function openDialog(dialog) {
+    const overlay = byId('ov');
+    if (overlay.hidden) previousFocus = document.activeElement;
+    overlay.classList.remove('is-closing');
+    overlay.replaceChildren(dialog);
+    overlay.hidden = false;
+    dialog.querySelector('.modal-close').addEventListener('click', function () {
+      closeOverlay();
+    });
+    const cancel = dialog.querySelector('.modal-cancel');
+    if (cancel) cancel.addEventListener('click', function () { closeOverlay(); });
+    return overlay;
   }
 
   function setUploadStatus(fileName, busy) {
@@ -84,11 +169,33 @@
     }
     if (spinner) spinner.hidden = !busy;
     if (dropZone) {
-      dropZone.classList.toggle('loading', busy);
-      if (prompt) {
-        prompt.textContent = busy ? labels().modal.parsing : labels().modal.filePrompt;
-      }
+      dropZone.classList.toggle('is-loading', busy);
+      if (prompt) prompt.textContent = busy ? labels().modal.parsing : labels().modal.filePrompt;
     }
+  }
+
+  function tokenDurationMilliseconds(name) {
+    const token = root.getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const amount = Number.parseFloat(token);
+    if (!Number.isFinite(amount)) throw new Error('Invalid duration token: ' + name);
+    return token.slice(-2) === 'ms' ? amount : amount * 1000;
+  }
+
+  function showToast(message, variant) {
+    const toast = byId('toast');
+    if (!toast) return;
+    if (toastTimer !== null) root.clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.hidden = false;
+    toast.classList.remove('is-visible', 'is-red', 'is-green');
+    toast.classList.add(variant === 'green' ? 'is-green' : 'is-red');
+    void toast.offsetWidth;
+    toast.classList.add('is-visible');
+    toastTimer = root.setTimeout(function () {
+      toast.hidden = true;
+      toast.classList.remove('is-visible');
+      toastTimer = null;
+    }, tokenDurationMilliseconds('--d-toast') + tokenDurationMilliseconds('--d-fast'));
   }
 
   function submitFile(file) {
@@ -116,23 +223,23 @@
     });
     dropZone.addEventListener('dragover', function (event) {
       event.preventDefault();
-      dropZone.classList.add('on');
+      dropZone.classList.add('on', 'is-dragging');
     });
-    dropZone.addEventListener('dragleave', function () {
-      dropZone.classList.remove('on');
+    dropZone.addEventListener('dragleave', function (event) {
+      if (!dropZone.contains(event.relatedTarget)) {
+        dropZone.classList.remove('on', 'is-dragging');
+      }
     });
     dropZone.addEventListener('drop', function (event) {
       event.preventDefault();
-      dropZone.classList.remove('on');
+      dropZone.classList.remove('on', 'is-dragging');
       submitFile(event.dataTransfer.files[0]);
     });
   }
 
   function showUpload(file, openPicker) {
-    const overlay = byId('ov');
-    overlay.replaceChildren(buildUploadDialog());
-    overlay.hidden = false;
-    overlay.style.display = 'flex';
+    const dialog = makeUploadDialog();
+    openDialog(dialog);
     bindUpload();
     if (file) submitFile(file);
     else {
@@ -146,7 +253,11 @@
     if (!error) return;
     error.textContent = message;
     error.hidden = !message;
-    if (message) setUploadStatus(byId('file-name') && byId('file-name').textContent, false);
+    if (message) {
+      const name = byId('file-name');
+      setUploadStatus(name && name.textContent, false);
+      showToast(message, 'red');
+    }
   }
 
   function subdivisionCounts(records) {
@@ -167,76 +278,78 @@
     });
   }
 
-  function makeSubdivisionButton(group, onChoose) {
-    const button = makeElement('button', 'sd-option');
-    button.type = 'button';
+  function makeSubdivisionChoice(group, onChoose) {
+    const choice = makeElement('button', 'card choice');
+    choice.type = 'button';
     const percent = group.count ? (group.installed / group.count * 100).toFixed(1) : '0.0';
-    button.setAttribute('aria-label', Yitran.config.formatLabel(
+    choice.setAttribute('aria-label', Yitran.config.formatLabel(
       labels().modal.subdivisionOption,
       { name: group.name, count: group.count, percent: percent }
     ));
-    button.appendChild(makeElement('span', 'sd-name', group.name));
-    button.appendChild(makeElement('small', 'sd-summary',
+    choice.setAttribute('aria-pressed', 'false');
+
+    const heading = makeElement('span', 'choice-head');
+    heading.append(
+      makeElement('span', 'choice-name', group.name),
+      makeElement('span', 'chip chip-green choice-check', '✓')
+    );
+    const summary = makeElement('small', 'choice-meta',
       Yitran.config.formatLabel(labels().modal.subdivisionSummary, {
         count: group.count,
         percent: percent
-      })));
-
-    const progress = makeElement('span', 'sd-progress');
+      }));
+    const progress = makeElement('span', 'choice-progress');
     progress.setAttribute('role', 'progressbar');
     progress.setAttribute('aria-valuemin', '0');
     progress.setAttribute('aria-valuemax', '100');
     progress.setAttribute('aria-valuenow',
       String(group.count ? group.installed / group.count * 100 : 0));
-    const fill = makeElement('span', 'sd-progress-fill');
-    fill.style.width = (group.count ? group.installed / group.count * 100 : 0) + '%';
+    const fill = makeElement('span', 'choice-progress-fill');
+    fill.style.setProperty('--choice-progress',
+      (group.count ? group.installed / group.count * 100 : 0) + '%');
     progress.appendChild(fill);
-    button.appendChild(progress);
-    button.addEventListener('click', function () { onChoose(group.name); });
-    return button;
+    choice.append(heading, summary, progress);
+    choice.addEventListener('click', function () {
+      choice.setAttribute('aria-pressed', 'true');
+      closeOverlay(function () { onChoose(group.name); }, false);
+    });
+    return choice;
   }
 
   function showSubdivision(records, onChoose) {
-    const overlay = byId('ov');
-    const dialog = makeElement('div', 'p md subdivision-dialog');
+    const dialog = makeElement('section', 'modal card card-live subdivision-modal');
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'subdivision-heading');
-    const heading = makeElement('h2', '', labels().modal.selectSubdivision);
-    heading.id = 'subdivision-heading';
-    dialog.append(
-      heading,
-      makeElement('div', 'm subdivision-count',
-        Yitran.config.formatLabel(labels().modal.subdivisionCount, { count: records.length }))
-    );
+    addLiveBorder(dialog);
+    dialog.appendChild(makeHeader(labels().modal.selectSubdivision, 'subdivision-heading', false));
 
-    const groups = subdivisionCounts(records);
-    const grid = makeElement('div', 'sd');
-    groups.forEach(function (group) {
-      grid.appendChild(makeSubdivisionButton(group, function (subdivision) {
-        overlay.style.display = 'none';
-        overlay.hidden = true;
-        onChoose(subdivision);
-      }));
+    const body = makeElement('div', 'modal-body');
+    body.appendChild(makeElement('div', 'chip chip-cyan modal-count',
+      Yitran.config.formatLabel(labels().modal.subdivisionCount, { count: records.length })));
+
+    const choices = makeElement('div', 'choice-grid');
+    subdivisionCounts(records).forEach(function (group) {
+      choices.appendChild(makeSubdivisionChoice(group, onChoose));
     });
-    if (!groups.length) {
-      grid.appendChild(makeElement('div', 'm sd-empty', labels().modal.noSubdivisions));
+    if (!choices.children.length) {
+      choices.appendChild(makeElement('p', 'choice-empty',
+        labels().modal.noSubdivisions));
     }
+    body.appendChild(choices);
 
-    const footer = makeElement('div', 'modal-footer');
-    const uploadLink = makeElement('a', 'modal-link', labels().modal.uploadNewFile);
-    uploadLink.href = '#';
-    uploadLink.addEventListener('click', function (event) {
-      event.preventDefault();
-      showUpload(null, true);
-    });
-    footer.appendChild(uploadLink);
-    dialog.append(grid, footer);
-    overlay.replaceChildren(dialog);
-    overlay.hidden = false;
-    overlay.style.display = 'flex';
-    const firstButton = grid.querySelector('button');
-    if (firstButton) firstButton.focus();
+    const footer = makeElement('footer', 'modal-footer');
+    footer.appendChild(makeElement('span', 'chip chip-green', labels().landing.browserOnly));
+    const uploadButton = makeElement('button', 'btn btn-ghost modal-upload-new',
+      labels().modal.uploadNewFile);
+    uploadButton.type = 'button';
+    uploadButton.addEventListener('click', function () { showUpload(null, true); });
+    footer.appendChild(uploadButton);
+    dialog.append(body, footer);
+
+    const overlay = openDialog(dialog);
+    const firstChoice = overlay.querySelector('.choice');
+    if (firstChoice) firstChoice.focus();
   }
 
   function bindKeyboard() {
@@ -244,26 +357,32 @@
       if (event.key !== 'Escape') return;
       const overlay = byId('ov');
       const dashboard = byId('dashboard');
-      if (!overlay || !dashboard || dashboard.hidden || !overlay.querySelector('.sd')) return;
-      overlay.style.display = 'none';
-      overlay.hidden = true;
-      const trigger = document.querySelector('[data-action="change-subdivision"]');
-      if (trigger) trigger.focus();
+      if (!overlay || !dashboard || dashboard.hidden || !overlay.querySelector('.choice-grid')) return;
+      closeOverlay();
+    });
+  }
+
+  function bindOverlay() {
+    const overlay = byId('ov');
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) closeOverlay();
     });
   }
 
   function init(options) {
     handlers = options || {};
     bindKeyboard();
+    bindOverlay();
     if (handlers.showUploadOnInit !== false) showUpload();
   }
 
   function hide() {
     const overlay = byId('ov');
-    if (overlay) {
-      overlay.style.display = 'none';
-      overlay.hidden = true;
-    }
+    if (!overlay) return;
+    overlay.classList.remove('is-closing');
+    overlay.hidden = true;
+    overlay.replaceChildren();
+    previousFocus = null;
   }
 
   Yitran.uiModals = {

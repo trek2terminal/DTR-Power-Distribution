@@ -130,31 +130,27 @@
     const colors = Yitran.config.colors;
     const body = document.getElementById('status-body');
     const symbols = { I: '✓', N: '⊗', D: '⚠' };
+    const variants = { I: 'is-green', N: 'is-red', D: 'is-amber' };
     body.replaceChildren();
 
     metrics.statusGroups.forEach(function (group) {
       const color = colors[group.key];
       const percent = shares[group.key];
-      const card = element('div', 'st st-' + group.key.toLowerCase());
-      card.style.borderColor = color + '99';
-      card.style.backgroundColor = color + '1a';
+      const card = element('div', 'card stat-card st ' + variants[group.key]);
 
       const details = element('div', 'st-copy');
       const title = element('div', 't st-title');
-      title.style.color = color;
       title.append(
         element('span', 'st-symbol', symbols[group.key]),
         document.createTextNode(' ' + group.label + ':')
       );
       const count = element('b', 'st-count', group.count);
-      count.style.color = color;
       details.append(title, count);
 
       if (group.key !== 'D') {
         const progress = element('div', 'st-progress');
         const fill = element('span');
         fill.style.width = metrics.total ? group.count / metrics.total * 100 + '%' : '0%';
-        fill.style.backgroundColor = color;
         progress.appendChild(fill);
         details.appendChild(progress);
       }

@@ -46,12 +46,12 @@
     <div class="bg-vignette"></div>
   </div>
   <section class="landing-page" id="landing" aria-labelledby="landing-heading">
-    <header class="landing-top">
-      <div class="landing-brand">
+    <header class="appbar landing-top">
+      <div class="appbar-brand landing-brand">
         <img src="assets/yitran-dark.png" alt="" data-label-alt="common.logoAlt">
       </div>
-      <div class="landing-actions">
-        <button class="landing-button landing-button-primary" type="button" data-action="upload-file">
+      <div class="appbar-actions landing-actions">
+        <button class="btn btn-primary" type="button" data-action="upload-file">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -63,9 +63,8 @@
       <div class="landing-grid">
         <section class="landing-story" aria-labelledby="landing-heading">
           <p class="landing-eyebrow">
-            <span class="eyebrow-dot" aria-hidden="true"></span>
             <span data-label="landing.eyebrow"></span>
-            <span class="landing-local-chip"><span class="local-pulse" aria-hidden="true"></span><span data-label="landing.localChip"></span></span>
+            <span class="chip chip-green" data-label="landing.localChip"></span>
           </p>
           <h1 id="landing-heading">
             <span data-label="landing.headingLine1"></span><br>
@@ -74,35 +73,35 @@
           </h1>
           <p class="landing-description" data-label="landing.description"></p>
           <div class="landing-features">
-            <article class="landing-feature">
+            <article class="card landing-feature">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 19V5m0 14h18M6 15l4-4 3 2 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span><strong data-label="landing.features.trendsTitle"></strong><small data-label="landing.features.trendsDescription"></small></span>
             </article>
-            <article class="landing-feature">
+            <article class="card landing-feature">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M5 7h14M5 17h14M8 7l-4 6h8L8 7Zm8 4-4 6h8l-4-6Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span><strong data-label="landing.features.statusTitle"></strong><small data-label="landing.features.statusDescription"></small></span>
             </article>
-            <article class="landing-feature">
+            <article class="card landing-feature">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V9h4v11m4 0V4h4v16m4 0v-7h4v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span><strong data-label="landing.features.capacityTitle"></strong><small data-label="landing.features.capacityDescription"></small></span>
             </article>
-            <article class="landing-feature">
+            <article class="card landing-feature">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2.8 19h18.4L12 3Zm0 5.5v5m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span><strong data-label="landing.features.reasonsTitle"></strong><small data-label="landing.features.reasonsDescription"></small></span>
             </article>
-            <article class="landing-feature">
+            <article class="card landing-feature">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5.5 9 3l6 2.5L21 3v15.5L15 21l-6-2.5L3 21V5.5Zm6-2.2v15.2m6-13v15.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/></svg>
               <span><strong data-label="landing.features.mapTitle"></strong><small data-label="landing.features.mapDescription"></small></span>
             </article>
-            <article class="landing-feature">
+            <article class="card landing-feature">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8m-8 4h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span><strong data-label="landing.features.recentTitle"></strong><small data-label="landing.features.recentDescription"></small></span>
             </article>
           </div>
-          <aside class="landing-preview" aria-labelledby="landing-preview-heading">
+          <aside class="card landing-preview" aria-labelledby="landing-preview-heading">
             <div class="preview-heading">
-              <span class="preview-kicker" id="landing-preview-heading" data-label="landing.previewKicker"></span>
-              <span class="preview-live"><span aria-hidden="true"></span><span data-label="landing.previewReady"></span></span>
+              <span class="chip chip-cyan preview-kicker" id="landing-preview-heading" data-label="landing.previewKicker"></span>
+              <span class="chip chip-green preview-live" data-label="landing.previewReady"></span>
             </div>
             <div class="preview-content">
               <div class="preview-summary" aria-hidden="true">
@@ -120,19 +119,20 @@
           </aside>
         </section>
         <section class="landing-upload-side" aria-labelledby="landing-upload-heading">
-          <div class="landing-upload-card">
+          <div class="card card-live landing-upload-card">
+            <span class="card-live-border" aria-hidden="true"></span>
             <div class="landing-card-heading">
               <h2 id="landing-upload-heading" data-label="landing.uploadHeading"></h2>
-              <span class="browser-only"><span aria-hidden="true">✓</span> <span data-label="landing.browserOnly"></span></span>
+              <span class="chip chip-green browser-only" data-label="landing.browserOnly"></span>
             </div>
-            <div class="landing-dropzone" id="landing-dropzone" role="button" tabindex="0">
-              <span class="landing-upload-icon" aria-hidden="true">
+            <div class="dropzone landing-dropzone" id="landing-dropzone" role="button" tabindex="0">
+              <span class="dropzone-icon landing-upload-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
               <strong data-label="landing.dropHeading"></strong>
               <span class="drop-instruction" data-label="landing.dropInstruction"></span>
               <span class="file-types" data-label="landing.fileTypes"></span>
-              <span class="landing-button landing-button-primary landing-browse-visual"><span data-label="landing.browseFile"></span></span>
+              <span class="btn btn-primary landing-browse-visual"><span data-label="landing.browseFile"></span></span>
             </div>
           </div>
           <p class="landing-privacy">
@@ -141,72 +141,97 @@
           </p>
         </section>
       </div>
-      <footer class="landing-footer" data-label="landing.footer"></footer>
+      <footer class="chip chip-cyan landing-footer" data-label="landing.footer"></footer>
     </main>
     <input id="landing-file-input" type="file" accept=".xlsx,.xls,.csv" hidden>
   </section>
   <div class="dash" id="dashboard" hidden>
     <header class="hd" id="header">
-      <div class="brand-block">
-        <div class="logo"><img src="assets/yitran-dark.png" alt="" data-label-alt="common.logoAlt"></div>
-        <h1 data-label="header.title"></h1>
-        <div class="s1"><span data-bind="subdivision" id="header-subdivision"></span> <span data-label="header.subdivisionSuffix"></span></div>
-        <div class="s2">
-          <span><span data-label="header.dataAsOf"></span> <b id="header-date"></b></span>
-          <span><span data-label="header.installationRate"></span> <b id="header-installation-rate"></b></span>
-          <span data-label="header.source"></span>
-        </div>
-        <button class="sw" type="button" data-action="change-subdivision"><span aria-hidden="true">⇄ </span><span data-label="kpi.changeSubdivision"></span></button>
+      <div class="appbar dashboard-appbar">
+        <div class="appbar-brand"><img src="assets/yitran-dark.png" alt="" data-label-alt="common.logoAlt"></div>
+        <div class="appbar-breadcrumb"><span class="chip chip-cyan" data-bind="subdivision" id="header-subdivision"></span></div>
+        <nav class="appbar-actions" data-label-aria="header.dashboardActions">
+          <button class="btn btn-ghost" type="button" data-action="upload-file" data-label-aria="modal.uploadNewFile">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="btn-label" data-label="modal.uploadNewFile"></span>
+          </button>
+          <button class="btn btn-ghost" type="button" data-action="change-subdivision" data-label-aria="kpi.changeSubdivision">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7h15m0 0-4-4m4 4-4 4M20 17H5m0 0 4 4m-4-4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="btn-label" data-label="kpi.changeSubdivision"></span>
+          </button>
+          <button class="btn btn-icon btn-ghost" type="button" data-action="print" data-label-aria="header.print">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </nav>
       </div>
-      <div class="kp">
-        <div><span data-label="kpi.registered"></span><b style="color:#3ad0ff"><span id="kpi-total"></span> <span data-label="common.dts"></span></b></div>
-        <div><span data-label="kpi.installed"></span><b style="color:#2cff8a"><span id="kpi-installed"></span> (<span id="kpi-installed-pct"></span>)</b></div>
-        <div><span data-label="kpi.notInstalled"></span><b style="color:#ff4a4a"><span id="kpi-not-installed"></span> (<span id="kpi-not-installed-pct"></span>)</b></div>
-        <div><span data-label="kpi.duplicates"></span><b style="color:#ffb02e"><span id="kpi-duplicates"></span> (<span id="kpi-duplicates-pct"></span>)</b></div>
-        <div><span data-label="kpi.capacity"></span><b style="color:#3ad0ff"><span id="kpi-capacity"></span> <span data-label="common.kva"></span></b></div>
+      <div class="dashboard-summary">
+        <div class="brand-block">
+          <h1 data-label="header.title"></h1>
+          <div class="s1" data-label="header.subdivisionSuffix"></div>
+          <div class="s2">
+            <span><span data-label="header.dataAsOf"></span> <b id="header-date"></b></span>
+            <span><span data-label="header.installationRate"></span> <b id="header-installation-rate"></b></span>
+            <span data-label="header.source"></span>
+          </div>
+        </div>
+        <div class="kp card">
+          <div><span data-label="kpi.registered"></span><b><span id="kpi-total"></span> <span data-label="common.dts"></span></b></div>
+          <div><span data-label="kpi.installed"></span><b><span id="kpi-installed"></span> (<span id="kpi-installed-pct"></span>)</b></div>
+          <div><span data-label="kpi.notInstalled"></span><b><span id="kpi-not-installed"></span> (<span id="kpi-not-installed-pct"></span>)</b></div>
+          <div><span data-label="kpi.duplicates"></span><b><span id="kpi-duplicates"></span> (<span id="kpi-duplicates-pct"></span>)</b></div>
+          <div><span data-label="kpi.capacity"></span><b><span id="kpi-capacity"></span> <span data-label="common.kva"></span></b></div>
+        </div>
       </div>
     </header>
     <main class="board">
       <aside class="col-left">
-        <section class="p" id="assets">
-          <h3 data-label="panels.assets"></h3>
+        <section class="card panel" id="assets">
+          <h3 class="card-title" data-label="panels.assets"></h3>
           <div class="panel-body" id="assets-body"></div>
         </section>
-        <section class="p" id="reasons">
-          <h3><span data-label="panels.reasons"></span> (<span id="reasons-count"></span> <span data-label="common.dts"></span>)</h3>
+        <section class="card panel" id="reasons">
+          <h3 class="card-title"><span data-label="panels.reasons"></span> (<span id="reasons-count"></span> <span data-label="common.dts"></span>)</h3>
           <div class="panel-body" id="reasons-body"></div>
         </section>
-        <section class="p" id="recent">
-          <h3><span data-label="panels.recent"></span> (<span data-bind="subdivision" id="recent-subdivision"></span>)</h3>
+        <section class="card panel" id="recent">
+          <h3 class="card-title"><span data-label="panels.recent"></span> (<span data-bind="subdivision" id="recent-subdivision"></span>)</h3>
           <div class="panel-body" id="recent-body"></div>
         </section>
       </aside>
-      <section class="hero" id="hero">
+      <section class="hero card card-live" id="hero">
+        <span class="card-live-border" aria-hidden="true"></span>
         <div class="cen panel-body" id="hero-body"></div>
       </section>
       <div class="bottom">
-        <section class="p" id="spectrum">
-          <h3 data-label="panels.spectrum"></h3>
+        <section class="card panel" id="spectrum">
+          <h3 class="card-title" data-label="panels.spectrum"></h3>
           <div class="panel-body" id="spectrum-body"></div>
         </section>
-        <section class="p" id="footprint">
-          <h3><span data-label="panels.footprint"></span> (<span data-bind="subdivision" id="footprint-subdivision"></span>)</h3>
+        <section class="card panel" id="footprint">
+          <h3 class="card-title"><span data-label="panels.footprint"></span> (<span data-bind="subdivision" id="footprint-subdivision"></span>)</h3>
           <div class="panel-body" id="footprint-body"></div>
         </section>
       </div>
       <aside class="col-right">
-        <section class="p" id="status">
-          <h3 data-label="panels.status"></h3>
+        <section class="card panel" id="status">
+          <h3 class="card-title" data-label="panels.status"></h3>
           <div class="panel-body" id="status-body"></div>
         </section>
-        <section class="p" id="capacity">
-          <h3><span data-label="panels.capacity"></span> (<span data-label="common.kvaUpper"></span>)</h3>
+        <section class="card panel" id="capacity">
+          <h3 class="card-title"><span data-label="panels.capacity"></span> (<span data-label="common.kvaUpper"></span>)</h3>
           <div class="panel-body" id="capacity-body"></div>
         </section>
       </aside>
     </main>
   </div>
-  <div class="ov" id="ov" hidden></div>
+  <div class="modal-overlay" id="ov" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script src="js/lib/xlsx.mini.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/parser.js"></script>

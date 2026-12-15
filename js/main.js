@@ -40,8 +40,15 @@
 
   function bindDashboardActions() {
     document.addEventListener('click', function (event) {
-      const button = event.target.closest('[data-action="change-subdivision"]');
-      if (button) openSubdivisionPicker();
+      const button = event.target.closest('[data-action]');
+      if (!button || !button.closest('#dashboard')) return;
+      if (button.dataset.action === 'change-subdivision') {
+        openSubdivisionPicker();
+      } else if (button.dataset.action === 'upload-file') {
+        document.getElementById('landing-file-input').click();
+      } else if (button.dataset.action === 'print') {
+        root.print();
+      }
     });
   }
 
@@ -89,9 +96,13 @@
 
   function applyStaticLabels() {
     const labels = Yitran.config.LABELS;
-    document.querySelectorAll('[data-label],[data-label-alt]').forEach(function (element) {
-      const attribute = element.hasAttribute('data-label-alt') ? 'alt' : null;
-      const path = element.getAttribute(attribute ? 'data-label-alt' : 'data-label');
+    document.querySelectorAll('[data-label],[data-label-alt],[data-label-aria]').forEach(function (element) {
+      const attribute = element.hasAttribute('data-label-alt')
+        ? 'alt'
+        : element.hasAttribute('data-label-aria') ? 'aria-label' : null;
+      const path = element.getAttribute(attribute === 'alt'
+        ? 'data-label-alt'
+        : attribute === 'aria-label' ? 'data-label-aria' : 'data-label');
       const label = path.split('.').reduce(function (value, key) {
         return value && value[key];
       }, labels);
