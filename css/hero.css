@@ -1,3 +1,24 @@
-/* Centre visual container and its responsive SVG. */
-.cen{position:relative;min-height:540px}
-.cen svg{width:100%;height:auto;display:block}
+/* Responsive sphere, neon status bands, and motion details. */
+.cen{position:relative;min-height:520px}
+.cen svg{display:block;width:100%;height:auto;overflow:visible}
+.hero-band{cursor:default;transition:filter .25s ease}
+.hero-band:hover{
+  filter:drop-shadow(0 0 7px currentColor) drop-shadow(0 0 13px currentColor);
+}
+.hero-node{
+  animation:hero-node-pulse 2.5s ease-in-out infinite;
+}
+.hero-warning text{font-family:"Segoe UI",Arial,sans-serif}
+.hero-flow{pointer-events:none}
+@keyframes hero-node-pulse{
+  0%,100%{opacity:.6}
+  50%{opacity:1}
+}
+@media(max-width:1100px){
+  .cen{min-height:auto}
+  .cen svg{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-node{animation:none;opacity:1}
+  .hero-band{transition:none}
+}
