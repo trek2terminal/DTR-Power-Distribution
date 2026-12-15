@@ -144,7 +144,7 @@
           </p>
         </section>
       </div>
-      <footer class="chip chip-cyan landing-footer" data-label="landing.footer"></footer>
+      <footer class="landing-footer" data-label="landing.footer"></footer>
     </main>
     <input id="landing-file-input" type="file" accept=".xlsx,.xls,.csv" hidden>
   </section>
@@ -188,7 +188,7 @@
           <div><span data-label="kpi.installed"></span><b><span id="kpi-installed"></span> (<span id="kpi-installed-pct"></span>)</b></div>
           <div><span data-label="kpi.notInstalled"></span><b><span id="kpi-not-installed"></span> (<span id="kpi-not-installed-pct"></span>)</b></div>
           <div><span data-label="kpi.duplicates"></span><b><span id="kpi-duplicates"></span> (<span id="kpi-duplicates-pct"></span>)</b></div>
-          <div><span data-label="kpi.capacity"></span><b><span id="kpi-capacity"></span> <span data-label="common.kva"></span></b></div>
+          <div><span data-label="kpi.capacityKpi"></span><b><span id="kpi-capacity"></span> <span data-label="common.kva"></span></b></div>
         </div>
       </div>
     </header>
@@ -232,6 +232,13 @@
         </section>
       </aside>
     </main>
+    <footer class="dashboard-footer">
+      <span><span data-label="header.footerDataAsOf"></span> <span id="footer-date"></span></span>
+      <span aria-hidden="true">&nbsp;|&nbsp;</span>
+      <span data-label="header.source"></span>
+      <span aria-hidden="true">&nbsp;|&nbsp;</span>
+      <span data-label="landing.footer"></span>
+    </footer>
   </div>
   <div class="modal-overlay" id="ov" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

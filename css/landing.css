@@ -44,16 +44,16 @@
 .landing-story h1{
   margin:var(--s-4) 0 var(--s-3);
   color:var(--text);
-  font:700 clamp(4.5rem,4.6vw,6.6rem)/.99 var(--font-display);
-  letter-spacing:-.065em;
+  font:700 clamp(5rem,8.2rem,10rem)/.95 var(--font-display);
+  letter-spacing:-.02em;
+  text-shadow:var(--glow-cyan);
 }
 .landing-accent{margin-left:.12em;color:var(--cyan);white-space:nowrap}
 .landing-description{
-  max-width:58rem;
+  max-width:56rem;
   margin:0;
   color:var(--text-dim);
-  font-size:max(1.45rem,13px);
-  line-height:1.65;
+  font:400 var(--fs-lg)/1.6 var(--font-body);
 }
 .landing-features{
   display:grid;
@@ -68,8 +68,17 @@
   align-items:center;
   gap:var(--s-2);
   padding:var(--s-3);
+  border-radius:var(--r-sm);
 }
-.landing-feature svg{width:1.7rem;height:1.7rem;flex:none;color:var(--cyan)}
+.landing-feature svg{
+  width:3.6rem;
+  height:3.6rem;
+  flex:none;
+  padding:.8rem;
+  border-radius:var(--r-sm);
+  background:var(--cyan-bg);
+  color:var(--cyan);
+}
 .landing-feature strong{
   display:block;
   overflow:hidden;
@@ -160,7 +169,19 @@
   text-align:center;
 }
 .landing-privacy svg{width:1.6rem;height:1.6rem;flex:none;color:var(--green)}
-.landing-footer.chip{position:absolute;right:var(--s-5);bottom:var(--s-3);max-width:calc(100% - var(--s-5));height:auto;line-height:1.5;white-space:normal}
+.landing-footer{
+  position:absolute;
+  right:var(--s-5);
+  bottom:var(--s-3);
+  max-width:calc(100% - var(--s-5));
+  color:var(--text);
+  font:500 var(--fs-micro)/1.5 var(--font-mono);
+  letter-spacing:.2em;
+  opacity:.5;
+  text-align:right;
+  white-space:normal;
+}
+.landing-footer::before{display:none}
 @keyframes landing-rise{from{opacity:0;transform:translateY(1.2rem)}to{opacity:1;transform:translateY(0)}}
 @keyframes preview-draw{to{stroke-dashoffset:0}}
 @keyframes preview-dot{to{opacity:1}}
@@ -173,7 +194,7 @@
   .landing-preview.card{max-width:none}
   .landing-upload-card.card{padding:var(--s-4)}
   .landing-dropzone{min-height:18rem}
-  .landing-footer.chip{position:static;margin:var(--s-4) auto 0}
+  .landing-footer{position:static;margin:var(--s-4) var(--s-3) 0}
 }
 @media(max-width:560px){
   .landing-top.appbar{padding:0 var(--s-3)}
@@ -183,10 +204,9 @@
   .landing-eyebrow{flex-wrap:wrap;gap:var(--s-1);font-size:var(--fs-micro)}
   .landing-local-chip{margin-left:0}
   .landing-story h1{margin:var(--s-3) 0 var(--s-2);font-size:clamp(3.8rem,11vw,4.8rem)}
-  .landing-description{font-size:max(1.25rem,12px)}
+  .landing-description{font-size:max(var(--fs-md),12px)}
   .landing-features{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2);margin-top:var(--s-3)}
-  .landing-feature.card{min-height:4.8rem;padding:var(--s-2)}
-  .landing-feature svg{width:1.5rem;height:1.5rem}
+  .landing-feature.card{min-height:5.2rem;padding:var(--s-2)}
   .landing-preview.card{padding:var(--s-3)}
   .preview-content{grid-template-columns:1fr;gap:var(--s-2)}
   .preview-chart{height:4.5rem}

@@ -243,6 +243,23 @@
 .landing-story h1>span{animation:headline-rise var(--d-slow) var(--ease-out) both}
 .landing-story h1>span:nth-of-type(2){animation-delay:var(--stagger)}
 .landing-story h1>span:nth-of-type(3){animation-delay:calc(var(--stagger) * 2)}
+#landing .landing-feature{animation:headline-rise var(--d-slow) var(--ease-out) both}
+#landing .landing-feature:nth-child(2){animation-delay:var(--stagger)}
+#landing .landing-feature:nth-child(3){animation-delay:calc(var(--stagger) * 2)}
+#landing .landing-feature:nth-child(4){animation-delay:calc(var(--stagger) * 3)}
+#landing .landing-feature:nth-child(5){animation-delay:calc(var(--stagger) * 4)}
+#landing .landing-feature:nth-child(6){animation-delay:calc(var(--stagger) * 5)}
+.landing-upload-icon{animation:upload-icon-float var(--d-upload-float) var(--ease-in-out) infinite alternate}
+@keyframes upload-icon-float{to{transform:translateY(-.4rem)}}
+#landing .preview-summary i::after{
+  animation:preview-fill var(--d-slow) var(--ease-out) both;
+  transform:scaleX(.25);
+  transform-origin:left center;
+}
+#landing .preview-summary>div:nth-child(1) i::after{animation-delay:var(--d-zero)}
+#landing .preview-summary>div:nth-child(2) i::after{animation-delay:var(--stagger)}
+#landing .preview-summary>div:nth-child(3) i::after{animation-delay:calc(var(--stagger) * 2)}
+@keyframes preview-fill{to{transform:scaleX(1)}}
 .landing-accent{
   background:linear-gradient(90deg,var(--cyan),var(--green),var(--cyan));
   background-size:200% 100%;
@@ -272,6 +289,7 @@ html[data-motion="off"] .motion-scan{display:none!important}
 html[data-motion="off"] #hero animateMotion{display:none!important}
 html[data-motion="off"] .preview-chart-line{stroke-dashoffset:0!important}
 html[data-motion="off"] .preview-chart-dot{opacity:1!important}
+html[data-motion="off"] .preview-summary i::after{transform:scaleX(1)!important}
 html[data-motion="off"] .choice-progress-fill,
 html[data-motion="off"] .upload-progress-fill{transform:scaleX(1)!important}
 html[data-motion="off"] .hero-link{stroke-dasharray:2 8!important;stroke-dashoffset:0!important}
@@ -303,6 +321,7 @@ html[data-motion="off"] #hero .hero-warning{opacity:1!important}
   .motion-scan{display:none}
   .preview-chart-line{stroke-dashoffset:0!important}
   .preview-chart-dot{opacity:1!important}
+  .preview-summary i::after{transform:scaleX(1)!important}
   .choice-progress-fill,.upload-progress-fill{transform:scaleX(1)!important}
   .assets-curve-line{stroke-dashoffset:0!important}
   .card:hover,.btn:hover,.btn:active,.dropzone:active,.choice:hover,.choice:active,

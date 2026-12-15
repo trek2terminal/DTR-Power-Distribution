@@ -35,7 +35,8 @@
   padding:0 var(--s-6) var(--s-3) 0;
   border-bottom:1px solid var(--border);
 }
-.modal-header h2,.modal-header .card-title{margin:0}
+.modal-header h2,.modal-header .card-title{margin:0;font-size:var(--fs-xl)}
+.modal-subtitle{margin:0 0 var(--s-4);color:var(--text-dim);font:400 var(--fs-sm)/1.5 var(--font-body)}
 .modal-brand{flex:none}
 .modal-close{position:absolute;top:0;right:0}
 .modal-body{
@@ -79,7 +80,7 @@
 .modal-error{margin-top:var(--s-3);color:var(--red);font-size:var(--fs-sm);line-height:1.45}
 @keyframes modal-spin{to{transform:rotate(360deg)}}
 
-.modal-count{max-width:100%;height:auto;margin:0 0 var(--s-4);padding-block:var(--s-1);line-height:1.4;white-space:normal}
+.modal-count{max-width:100%;height:auto;margin:0 0 var(--s-2);padding-block:var(--s-1);line-height:1.4;white-space:normal}
 .choice-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));

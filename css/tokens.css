@@ -48,6 +48,7 @@
   --s-5:2.4rem;
   --s-6:3.2rem;
   --s-7:4.8rem;
+  --s-kpi-inline:2rem;
 
   --fs-micro:.9rem;
   --fs-xs:1rem;
@@ -86,6 +87,8 @@
   --d-node-stagger:20ms;
   --d-link-stagger:20ms;
   --d-upload-success:150ms;
+  --d-upload-float:3s;
+  --d-error-shake:300ms;
   --d-ripple:500ms;
   --d-mesh-flow:3s;
   --d-map-ripple:600ms;

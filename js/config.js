@@ -38,13 +38,14 @@
       fileTypes: '.XLSX / .XLS / .CSV',
       browseFile: 'Browse file',
       privacyNote: 'Processed entirely in your browser. Nothing is uploaded.',
-      footer: 'BETTER INSIGHTS  |  SMARTER DECISIONS  |  GREATER IMPACT'
+      footer: 'BETTER INSIGHTS | SMARTER DECISIONS | GREATER IMPACT'
     },
     header: {
       title: 'POWER DISTRIBUTION OVERVIEW',
       documentTitle: 'Power Distribution Overview – Yitran',
       subdivisionSuffix: 'SUB-DIVISION - AGARTALA SECTOR // DCU INSTALLATION TELEMETRY',
       dataAsOf: 'DATA AS OF:',
+      footerDataAsOf: 'DATA AS OF',
       installationRate: 'INSTALLATION RATE:',
       source: 'SOURCE: DCU INSTALLATION SURVEY',
       dashboardActions: 'Dashboard actions',
@@ -55,7 +56,7 @@
       installed: 'INSTALLED:',
       notInstalled: 'NOT INSTALLED:',
       duplicates: 'DUPLICATES:',
-      capacity: 'ACTIVE CAPACITY:',
+      capacityKpi: 'ACTIVE CAPACITY:',
       changeSubdivision: 'CHANGE SUB-DIVISION'
     },
     panels: {
@@ -70,10 +71,10 @@
     assets: {
       totalTransformers: 'Total Transformers ({subdivision})',
       monitoredCapacity: '{capacity} KVA Monitored Capacity',
-      curveTitle: 'System Capacity Curve',
-      monthAddition: '+{count} Monthly Additions',
+      curveTitle: 'DCU Installation Curve',
+      monthAdds: '+{count} Monthly Additions',
       noDateData: 'No date data',
-      curveAccessibleName: 'Cumulative installed transformer curve'
+      curveAccessibleName: 'DCU Installation Curve'
     },
     table: {
       number: 'No.',
@@ -115,7 +116,8 @@
       selectSubdivision: 'SELECT SUB-DIVISION',
       closeDialog: 'Close dialog',
       cancel: 'CANCEL',
-      subdivisionCount: '{count} records found. Choose a sub-division to continue.',
+      subdivisionCount: '{count} records',
+      subdivisionHint: 'Choose a sub-division to continue.',
       subdivisionOption: '{name}, {count} DTs, {percent}% installed',
       subdivisionSummary: '{count} DTs · {percent}% installed',
       noSubdivisions: 'No sub-divisions were found.',

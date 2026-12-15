@@ -200,6 +200,7 @@
     if (dropZone) {
       dropZone.classList.toggle('is-loading', busy);
       dropZone.classList.remove('is-success');
+      dropZone.classList.remove('is-error');
       if (prompt) prompt.textContent = busy ? labels().modal.parsing : labels().modal.filePrompt;
     }
   }
@@ -311,11 +312,16 @@
     if (!error) return;
     error.textContent = message;
     error.hidden = !message;
-    if (message) {
-      const name = byId('file-name');
-      setUploadStatus(name && name.textContent, false);
-      showToast(message, 'red');
+    if (!message) {
+      const dropZone = byId('dz');
+      if (dropZone) dropZone.classList.remove('is-error');
+      return;
     }
+    const name = byId('file-name');
+    const dropZone = byId('dz');
+    setUploadStatus(name && name.textContent, false);
+    if (dropZone) dropZone.classList.add('is-error');
+    showToast(message, 'red');
   }
 
   function subdivisionCounts(records) {
@@ -385,6 +391,7 @@
     const body = makeElement('div', 'modal-body');
     body.appendChild(makeElement('div', 'chip chip-cyan modal-count',
       Yitran.config.formatLabel(labels().modal.subdivisionCount, { count: records.length })));
+    body.appendChild(makeElement('p', 'modal-subtitle', labels().modal.subdivisionHint));
 
     const choices = makeElement('div', 'choice-grid');
     subdivisionCounts(records).forEach(function (group) {
@@ -412,18 +419,50 @@
 
   function bindKeyboard() {
     document.addEventListener('keydown', function (event) {
-      if (event.key !== 'Escape') return;
       const overlay = byId('ov');
       const dashboard = byId('dashboard');
-      if (!overlay || !dashboard || dashboard.hidden || !overlay.querySelector('.choice-grid')) return;
-      closeOverlay();
+      const grid = overlay && overlay.querySelector('.choice-grid');
+      if (event.key === 'Escape') {
+        if (grid && dashboard && !dashboard.hidden) closeOverlay();
+        return;
+      }
+      if (!grid) return;
+
+      const choices = Array.from(grid.querySelectorAll('.choice'));
+      if (!choices.length) return;
+      const active = document.activeElement.closest('.choice');
+      const index = choices.indexOf(active);
+      if (event.key === 'Enter' && active) {
+        event.preventDefault();
+        active.click();
+        return;
+      }
+
+      const columnCount = Math.max(1,
+        root.getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length);
+      const deltas = {
+        ArrowLeft: -1,
+        ArrowRight: 1,
+        ArrowUp: -columnCount,
+        ArrowDown: columnCount
+      };
+      if (!Object.prototype.hasOwnProperty.call(deltas, event.key)) return;
+
+      event.preventDefault();
+      const delta = deltas[event.key];
+      const start = index < 0
+        ? (delta < 0 ? choices.length - 1 : 0)
+        : index;
+      choices[(start + delta + choices.length) % choices.length].focus();
     });
   }
 
   function bindOverlay() {
     const overlay = byId('ov');
     overlay.addEventListener('click', function (event) {
-      if (event.target === overlay) closeOverlay();
+      const dashboard = byId('dashboard');
+      if (event.target === overlay && dashboard && !dashboard.hidden &&
+          overlay.querySelector('.choice-grid')) closeOverlay();
     });
   }
 

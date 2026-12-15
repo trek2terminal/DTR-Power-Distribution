@@ -235,28 +235,32 @@
 
 .kp{
   display:grid;
-  width:53rem;
+  width:max-content;
   max-width:100%;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(5,auto);
   align-self:flex-start;
-  padding:var(--s-2) var(--s-1);
+  column-gap:0;
+  padding:var(--s-2) 0;
 }
 .kp>div{
   min-width:0;
-  padding:0 var(--s-1);
+  padding:var(--s-2) var(--s-kpi-inline);
   border-right:1px solid var(--border);
   color:var(--text-dim);
   font:500 var(--fs-micro) var(--font-mono);
   line-height:1.25;
+  white-space:nowrap;
 }
 .kp>div:last-child{border:0}
 .kp b{
   display:block;
   margin-top:var(--s-1);
   color:var(--cyan);
-  font:700 1.8rem var(--font-display);
+  font:700 clamp(10px,1.05vw,2.2rem)/1.1 var(--font-display);
   letter-spacing:-.03rem;
   white-space:nowrap;
+  text-shadow:var(--glow-cyan);
+  font-variant-numeric:tabular-nums;
 }
 .kp>div:nth-child(2) b{color:var(--green)}
 .kp>div:nth-child(3) b{color:var(--red)}
@@ -278,7 +282,7 @@
   color:var(--text-dim);
   font-size:var(--fs-sm);
 }
-.r b{color:var(--text)}
+.r b{color:var(--text);font:700 var(--fs-md) var(--font-display);font-variant-numeric:tabular-nums}
 .bar{height:.7rem;margin-top:var(--s-1);border:1px solid var(--border);border-radius:var(--r-pill);background:var(--bg-2)}
 .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--cyan-action),var(--cyan));box-shadow:var(--glow-cyan)}
 
@@ -314,6 +318,7 @@ th{background:var(--bg-2);color:var(--text);font-weight:600}
 #recent th:nth-child(1),#recent td:nth-child(1){width:2.5rem}
 #recent th:nth-child(3),#recent td:nth-child(3){width:4.8rem;white-space:nowrap}
 #recent th:nth-child(4),#recent td:nth-child(4){width:6.2rem;white-space:nowrap}
+#recent td:first-child,#recent td:nth-child(3){font-family:var(--font-display);font-variant-numeric:tabular-nums}
 #recent td:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .cb{
@@ -424,11 +429,22 @@ input.field,select.field,textarea.field{padding:var(--s-3);transition:border-col
 .dropzone-icon svg{width:2.2rem;height:2.2rem}
 .dropzone.is-dragging .dropzone-icon{animation:dropzone-bounce var(--d-slow) var(--ease-spring) infinite alternate}
 .dropzone.is-loading{border-color:var(--cyan);color:var(--text);cursor:progress}
+.dropzone.is-error{
+  border-color:var(--red);
+  background-color:var(--red-bg);
+  box-shadow:var(--glow-red);
+  animation:dropzone-error-shake var(--d-error-shake) var(--ease-out) 1;
+}
 .dropzone-prompt{color:var(--text);font:700 var(--fs-lg) var(--font-display)}
 @keyframes dropzone-march{
   to{background-position:1.2rem 0,100% 1.2rem,-1.2rem 100%,0 -1.2rem}
 }
 @keyframes dropzone-bounce{to{transform:translateY(-.6rem)}}
+@keyframes dropzone-error-shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-.4rem)}
+  75%{transform:translateX(.4rem)}
+}
 
 .tooltip{
   position:fixed;

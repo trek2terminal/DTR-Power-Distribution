@@ -9,6 +9,7 @@
   function renderHeader(metrics) {
     setText('header-subdivision', metrics.shortSubDivision);
     setText('header-date', metrics.dataAsOf);
+    setText('footer-date', metrics.dataAsOf);
     setText('header-installation-rate', metrics.pct.installed);
     setText('kpi-total', metrics.total);
     setText('kpi-installed', metrics.installed);

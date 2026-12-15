@@ -152,7 +152,7 @@
         curveTitle,
         renderCurve(metrics),
         element('div', 'm assets-month-addition',
-          Yitran.config.formatLabel(labels().assets.monthAddition, {
+          Yitran.config.formatLabel(labels().assets.monthAdds, {
             count: metrics.monthAdds
           }))
       );
