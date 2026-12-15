@@ -1,4 +1,4 @@
-/* Renders Status Breakdown and Capacity Distribution panels. */
+/* Renders status cards, ring gauges, and the capacity distribution chart. */
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
   const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -10,71 +10,174 @@
     return node;
   }
 
-  function svgElement(tag) {
-    return document.createElementNS(svgNamespace, tag);
+  function svgElement(tag, attributes, text) {
+    const node = document.createElementNS(svgNamespace, tag);
+    Object.keys(attributes || {}).forEach(function (name) {
+      node.setAttribute(name, attributes[name]);
+    });
+    if (text !== undefined) node.textContent = String(text);
+    return node;
+  }
+
+  function statusShares(metrics) {
+    const statuses = [
+      { key: 'I', count: metrics.installed },
+      { key: 'N', count: metrics.notInstalled },
+      { key: 'D', count: metrics.duplicates }
+    ];
+    const shares = statuses.map(function (status, index) {
+      const exactTenths = metrics.total ? status.count / metrics.total * 1000 : 0;
+      const tenths = Math.floor(exactTenths);
+      return { key: status.key, tenths: tenths, remainder: exactTenths - tenths, index: index };
+    });
+    if (metrics.total) {
+      let tenthsLeft = 1000 - shares.reduce(function (sum, share) { return sum + share.tenths; }, 0);
+      shares.slice().sort(function (a, b) {
+        return b.remainder - a.remainder || a.index - b.index;
+      }).forEach(function (share) {
+        if (tenthsLeft > 0) {
+          shares[share.index].tenths++;
+          tenthsLeft--;
+        }
+      });
+    }
+    return shares.reduce(function (result, share) {
+      result[share.key] = share.tenths / 10;
+      return result;
+    }, {});
+  }
+
+  function formatPercent(percent) {
+    return percent.toFixed(1) + '%';
   }
 
   function renderRing(color, percent) {
     const circumference = 2 * Math.PI * 22;
-    const svg = svgElement('svg');
-    svg.setAttribute('width', '58');
-    svg.setAttribute('height', '58');
-    svg.setAttribute('viewBox', '0 0 58 58');
-
-    const track = svgElement('circle');
-    track.setAttribute('cx', '29');
-    track.setAttribute('cy', '29');
-    track.setAttribute('r', '22');
-    track.setAttribute('fill', 'none');
-    track.setAttribute('stroke', '#12304d');
-    track.setAttribute('stroke-width', '5');
-
-    const progress = svgElement('circle');
-    progress.setAttribute('cx', '29');
-    progress.setAttribute('cy', '29');
-    progress.setAttribute('r', '22');
-    progress.setAttribute('fill', 'none');
-    progress.setAttribute('stroke', color);
-    progress.setAttribute('stroke-width', '5');
-    progress.setAttribute('stroke-dasharray', circumference * percent / 100 + ' ' + circumference);
-    progress.setAttribute('transform', 'rotate(-90 29 29)');
-
-    const label = svgElement('text');
-    label.setAttribute('x', '29');
-    label.setAttribute('y', '33');
-    label.setAttribute('text-anchor', 'middle');
-    label.setAttribute('fill', '#fff');
-    label.setAttribute('font-size', '12');
-    label.textContent = percent.toFixed(1) + '%';
-
-    svg.append(track, progress, label);
+    const svg = svgElement('svg', {
+      class: 'status-ring',
+      width: '58',
+      height: '58',
+      viewBox: '0 0 58 58',
+      'aria-hidden': 'true'
+    });
+    svg.appendChild(svgElement('circle', {
+      cx: '29',
+      cy: '29',
+      r: '22',
+      fill: 'none',
+      stroke: '#12304d',
+      'stroke-width': '5'
+    }));
+    const arc = svgElement('circle', {
+      cx: '29',
+      cy: '29',
+      r: '22',
+      fill: 'none',
+      stroke: color,
+      'stroke-width': '5',
+      'stroke-linecap': 'round',
+      'stroke-dasharray': (circumference * percent / 100) + ' ' + circumference,
+      transform: 'rotate(-90 29 29)'
+    });
+    arc.style.filter = 'drop-shadow(0 0 3px ' + color + ')';
+    svg.append(
+      arc,
+      svgElement('text', {
+        x: '29',
+        y: '33',
+        'text-anchor': 'middle',
+        fill: '#fff',
+        'font-size': '12'
+      }, formatPercent(percent))
+    );
     return svg;
   }
 
-  function renderStatus(metrics) {
+  function renderWarning(color) {
+    const svg = svgElement('svg', {
+      class: 'status-warning',
+      width: '58',
+      height: '58',
+      viewBox: '0 0 58 58',
+      'aria-hidden': 'true'
+    });
+    const triangle = svgElement('path', {
+      d: 'M29 5 L54 50 H4 Z',
+      fill: color + '18',
+      stroke: color,
+      'stroke-width': '2',
+      'stroke-linejoin': 'round'
+    });
+    triangle.style.filter = 'drop-shadow(0 0 4px ' + color + ')';
+    svg.append(
+      triangle,
+      svgElement('path', {
+        d: 'M29 19 V34',
+        stroke: color,
+        'stroke-width': '3',
+        'stroke-linecap': 'round'
+      }),
+      svgElement('circle', { cx: '29', cy: '41', r: '1.8', fill: color })
+    );
+    return svg;
+  }
+
+  function renderStatus(metrics, shares) {
     const colors = Yitran.config.colors;
     const body = document.getElementById('status-body');
-    const percentKeys = { I: 'installed', N: 'notInstalled', D: 'duplicates' };
+    const symbols = { I: '✓', N: '⊗', D: '⚠' };
     body.replaceChildren();
 
     metrics.statusGroups.forEach(function (group) {
       const color = colors[group.key];
-      const percent = metrics.total ? group.count / metrics.total * 100 : 0;
-      const card = element('div', 'st');
+      const percent = shares[group.key];
+      const card = element('div', 'st st-' + group.key.toLowerCase());
       card.style.borderColor = color + '99';
-      card.style.background = color + '14';
+      card.style.backgroundColor = color + '14';
 
-      const details = element('div');
-      const title = element('div', 't', group.label + ':');
+      const details = element('div', 'st-copy');
+      const title = element('div', 't st-title');
       title.style.color = color;
-      const count = element('b', '', group.count);
+      title.append(
+        element('span', 'st-symbol', symbols[group.key]),
+        document.createTextNode(' ' + group.label + ':')
+      );
+      const count = element('b', 'st-count', group.count);
       count.style.color = color;
-      const note = element('small', '',
-        metrics.pct[percentKeys[group.key]] + ' ' + group.description);
-      details.append(title, count, note);
-      card.append(details, renderRing(color, percent));
+      details.append(title, count);
+
+      if (group.key !== 'D') {
+        const progress = element('div', 'st-progress');
+        const fill = element('span');
+        fill.style.width = metrics.total ? group.count / metrics.total * 100 + '%' : '0%';
+        fill.style.backgroundColor = color;
+        progress.appendChild(fill);
+        details.appendChild(progress);
+      }
+
+      details.appendChild(element('small', '',
+        formatPercent(percent) + ' ' + group.description));
+      card.append(details, group.key === 'D'
+        ? renderWarning(color)
+        : renderRing(color, percent));
       body.appendChild(card);
     });
+  }
+
+  function renderSparkle() {
+    const svg = svgElement('svg', {
+      class: 'cb-sparkle',
+      viewBox: '0 0 16 16',
+      'aria-hidden': 'true'
+    });
+    svg.append(
+      svgElement('path', {
+        d: 'M8 0 L10 6 L16 8 L10 10 L8 16 L6 10 L0 8 L6 6 Z',
+        fill: '#a8ecff'
+      }),
+      svgElement('circle', { cx: '8', cy: '8', r: '1.5', fill: '#fff' })
+    );
+    return svg;
   }
 
   function renderCapacity(metrics) {
@@ -84,19 +187,20 @@
     const bars = element('div', 'cb');
 
     metrics.capacity.forEach(function (entry) {
-      const column = element('div');
+      const column = element('div', 'cb-column');
       column.appendChild(element('b', '', entry[1]));
-      const bar = element('i');
+      const bar = element('i', 'cb-bar');
       bar.style.height = entry[1] / metrics.capacityMaxCount * 140 + 'px';
-      column.append(bar, document.createTextNode(entry[0]));
+      column.append(bar, element('span', 'cb-label', entry[0]));
       bars.appendChild(column);
     });
-
+    bars.appendChild(renderSparkle());
     body.replaceChildren(summary, bars);
   }
 
   function renderRight(metrics) {
-    renderStatus(metrics);
+    const shares = statusShares(metrics);
+    renderStatus(metrics, shares);
     renderCapacity(metrics);
   }
 
