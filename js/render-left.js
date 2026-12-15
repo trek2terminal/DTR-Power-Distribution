@@ -14,24 +14,108 @@
     return document.createElementNS(svgNamespace, tag);
   }
 
+  function curvePath(points) {
+    if (!points.length) return '';
+    let path = 'M' + points[0].x.toFixed(1) + ' ' + points[0].y.toFixed(1);
+    for (let index = 0; index < points.length - 1; index++) {
+      const previous = points[Math.max(0, index - 1)];
+      const start = points[index];
+      const end = points[index + 1];
+      const next = points[Math.min(points.length - 1, index + 2)];
+      const control1 = {
+        x: start.x + (end.x - previous.x) / 6,
+        y: start.y + (end.y - previous.y) / 6
+      };
+      const control2 = {
+        x: end.x - (next.x - start.x) / 6,
+        y: end.y - (next.y - start.y) / 6
+      };
+      path += ' C' + control1.x.toFixed(1) + ' ' + control1.y.toFixed(1) +
+        ' ' + control2.x.toFixed(1) + ' ' + control2.y.toFixed(1) +
+        ' ' + end.x.toFixed(1) + ' ' + end.y.toFixed(1);
+    }
+    return path;
+  }
+
   function renderCurve(metrics) {
     const svg = svgElement('svg');
     svg.setAttribute('viewBox', '0 0 200 50');
     svg.setAttribute('width', '100%');
     svg.setAttribute('height', '64');
     svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Cumulative installed transformer curve');
 
-    const polyline = svgElement('polyline');
     const points = metrics.curve.map(function (value, index) {
-      return (index / (metrics.curve.length - 1) * 200).toFixed(1) + ',' +
-        (46 - value / metrics.curveMax * 42).toFixed(1);
-    }).join(' ');
-    polyline.setAttribute('points', points);
-    polyline.setAttribute('fill', 'none');
-    polyline.setAttribute('stroke', '#3ad0ff');
-    polyline.setAttribute('stroke-width', '2');
-    polyline.setAttribute('vector-effect', 'non-scaling-stroke');
-    svg.appendChild(polyline);
+      return {
+        x: index / (metrics.curve.length - 1) * 200,
+        y: 46 - value / metrics.curveMax * 42
+      };
+    });
+    const line = curvePath(points);
+    const first = points[0];
+    const last = points[points.length - 1];
+
+    const definitions = svgElement('defs');
+    const gradient = svgElement('linearGradient');
+    gradient.setAttribute('id', 'curve-fill');
+    gradient.setAttribute('x1', '0');
+    gradient.setAttribute('y1', '0');
+    gradient.setAttribute('x2', '0');
+    gradient.setAttribute('y2', '1');
+    const gradientStart = svgElement('stop');
+    gradientStart.setAttribute('offset', '0%');
+    gradientStart.setAttribute('stop-color', '#3ad0ff');
+    gradientStart.setAttribute('stop-opacity', '.32');
+    const gradientEnd = svgElement('stop');
+    gradientEnd.setAttribute('offset', '100%');
+    gradientEnd.setAttribute('stop-color', '#3ad0ff');
+    gradientEnd.setAttribute('stop-opacity', '0');
+    gradient.append(gradientStart, gradientEnd);
+
+    const filter = svgElement('filter');
+    filter.setAttribute('id', 'curve-glow');
+    filter.setAttribute('x', '-20%');
+    filter.setAttribute('y', '-50%');
+    filter.setAttribute('width', '140%');
+    filter.setAttribute('height', '200%');
+    const blur = svgElement('feGaussianBlur');
+    blur.setAttribute('stdDeviation', '1.6');
+    blur.setAttribute('result', 'glow');
+    const merge = svgElement('feMerge');
+    const mergeBlur = svgElement('feMergeNode');
+    mergeBlur.setAttribute('in', 'glow');
+    const mergeLine = svgElement('feMergeNode');
+    mergeLine.setAttribute('in', 'SourceGraphic');
+    merge.append(mergeBlur, mergeLine);
+    filter.append(blur, merge);
+    definitions.append(gradient, filter);
+    svg.appendChild(definitions);
+
+    const area = svgElement('path');
+    area.setAttribute('d', line + ' L' + last.x.toFixed(1) + ' 50 L' +
+      first.x.toFixed(1) + ' 50 Z');
+    area.setAttribute('fill', 'url(#curve-fill)');
+    svg.appendChild(area);
+
+    const curve = svgElement('path');
+    curve.setAttribute('d', line);
+    curve.setAttribute('fill', 'none');
+    curve.setAttribute('stroke', '#3ad0ff');
+    curve.setAttribute('stroke-width', '2');
+    curve.setAttribute('vector-effect', 'non-scaling-stroke');
+    curve.setAttribute('filter', 'url(#curve-glow)');
+    svg.appendChild(curve);
+
+    const endpoint = svgElement('circle');
+    endpoint.setAttribute('cx', last.x.toFixed(1));
+    endpoint.setAttribute('cy', last.y.toFixed(1));
+    endpoint.setAttribute('r', '2.5');
+    endpoint.setAttribute('fill', '#fff');
+    endpoint.setAttribute('stroke', '#3ad0ff');
+    endpoint.setAttribute('stroke-width', '1.5');
+    endpoint.setAttribute('filter', 'url(#curve-glow)');
+    svg.appendChild(endpoint);
     return svg;
   }
 
@@ -98,10 +182,12 @@
     metrics.recent.forEach(function (record, index) {
       const row = element('tr');
       row.appendChild(element('td', '', index + 1));
-      row.appendChild(element('td', '', record.name.slice(0, 22)));
+      row.appendChild(element('td', '', record.name));
       row.appendChild(element('td', '', record.kva == null ? 'N/A' : record.kva + ' kVA'));
       const status = element('span', 'tag', labels[record.status]);
       status.style.color = colors[record.status];
+      status.style.borderColor = colors[record.status];
+      status.style.backgroundColor = colors[record.status] + '14';
       const statusCell = element('td');
       statusCell.appendChild(status);
       row.appendChild(statusCell);
