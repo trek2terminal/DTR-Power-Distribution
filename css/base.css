@@ -62,14 +62,40 @@ input,select{font-family:var(--font-body)}
 .bgl svg{position:absolute;pointer-events:none}
 .bgl .bg-art-left,.bgl .bg-art-right{
   bottom:0;
-  z-index:2;
+  z-index:4;
   fill:none;
   stroke:var(--cyan-soft);
   stroke-width:.15rem;
-  opacity:.15;
+  opacity:.85;
 }
-.bgl .bg-art-left{left:2%;width:30rem;height:30rem}
-.bgl .bg-art-right{right:1%;width:42rem;height:30rem}
+.bgl .bg-art-left{
+  left:1%;
+  width:clamp(34rem,35vw,64rem);
+  height:clamp(34rem,55vh,58rem);
+}
+.bgl .bg-art-right{
+  right:1%;
+  width:clamp(40rem,43vw,70rem);
+  height:clamp(28rem,48vh,50rem);
+}
+.bgl .bg-art-transformer{
+  top:40%;
+  left:63%;
+  z-index:4;
+  width:22rem;
+  height:16rem;
+  fill:none;
+  stroke:var(--cyan-soft);
+  stroke-width:.15rem;
+  opacity:.88;
+}
+.bgl .bg-pencil{
+  stroke-width:1.05;
+  stroke-dasharray:1.6 1;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  opacity:1;
+}
 .bgl .bg-cables{
   top:0;
   left:0;
@@ -88,6 +114,15 @@ input,select{font-family:var(--font-body)}
 }
 @media(prefers-reduced-motion:reduce){
   .bgl .bg-cables{animation:none}
+}
+@media(max-width:599px){
+  .bgl .bg-art-transformer{
+    top:36%;
+    left:52%;
+    width:18rem;
+    height:13rem;
+    opacity:.42;
+  }
 }
 
 @media(min-width:1024px) and (orientation:landscape){

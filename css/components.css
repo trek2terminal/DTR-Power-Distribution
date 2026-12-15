@@ -193,6 +193,10 @@
   backdrop-filter:blur(1rem) saturate(1.2);
   transition:border-color var(--d-base) var(--ease-out),box-shadow var(--d-base) var(--ease-out);
 }
+.dash .card{
+  background-color:color-mix(in srgb,var(--surface) 80%,transparent);
+  backdrop-filter:blur(.2rem) saturate(1.05);
+}
 .card::before,.card::after{
   position:absolute;
   z-index:2;
