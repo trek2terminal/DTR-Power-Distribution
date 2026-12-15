@@ -55,10 +55,10 @@
     return percent.toFixed(1) + '%';
   }
 
-  function renderRing(color, percent) {
+  function renderRing(color, percent, statusKey) {
     const circumference = 2 * Math.PI * 22;
     const svg = svgElement('svg', {
-      class: 'status-ring',
+      class: 'status-ring status-ring-' + statusKey.toLowerCase(),
       width: '58',
       height: '58',
       viewBox: '0 0 58 58',
@@ -69,7 +69,7 @@
       cy: '29',
       r: '22',
       fill: 'none',
-      stroke: '#12304d',
+      stroke: 'var(--bg-2)',
       'stroke-width': '5'
     }));
     const arc = svgElement('circle', {
@@ -87,7 +87,6 @@
       'data-percent': percent,
       transform: 'rotate(-90 29 29)'
     });
-    arc.style.filter = 'drop-shadow(0 0 3px ' + color + ')';
     svg.append(
       arc,
       svgElement('text', {
@@ -95,30 +94,29 @@
         x: '29',
         y: '33',
         'text-anchor': 'middle',
-        fill: '#fff',
-        'font-size': '12',
+        fill: 'var(--text)',
         'data-percent': percent
       }, formatPercent(percent))
     );
     return svg;
   }
 
-  function renderWarning(color) {
+  function renderWarning(color, statusKey) {
     const svg = svgElement('svg', {
-      class: 'status-warning',
+      class: 'status-warning status-warning-' + statusKey.toLowerCase(),
       width: '58',
       height: '58',
       viewBox: '0 0 58 58',
       'aria-hidden': 'true'
     });
     const triangle = svgElement('path', {
+      class: 'status-warning-plate is-' + (statusKey === 'D' ? 'amber' : 'red'),
       d: 'M29 5 L54 50 H4 Z',
-      fill: color + '18',
+      fill: 'var(--amber-bg)',
       stroke: color,
       'stroke-width': '2',
       'stroke-linejoin': 'round'
     });
-    triangle.style.filter = 'drop-shadow(0 0 4px ' + color + ')';
     svg.append(
       triangle,
       svgElement('path', {
@@ -147,6 +145,7 @@
 
       const details = element('div', 'st-copy');
       const title = element('div', 't st-title');
+      title.setAttribute('data-fit', '');
       title.append(
         element('span', 'st-symbol', symbols[group.key]),
         document.createTextNode(' ' + group.label + ':')
@@ -154,6 +153,7 @@
       const count = element('b', 'st-count', group.count);
       count.setAttribute('data-count', group.count);
       count.setAttribute('data-status-key', group.key);
+      count.setAttribute('data-fit', '');
       details.append(title, count);
 
       if (group.key !== 'D') {
@@ -166,11 +166,13 @@
         details.appendChild(progress);
       }
 
-      details.appendChild(element('small', '',
-        formatPercent(percent) + ' ' + group.description));
+      const caption = element('small', '',
+        formatPercent(percent) + ' ' + group.description);
+      caption.setAttribute('data-fit', '');
+      details.appendChild(caption);
       card.append(details, group.key === 'D'
-        ? renderWarning(color)
-        : renderRing(color, percent));
+        ? renderWarning(color, group.key)
+        : renderRing(color, percent, group.key));
       body.appendChild(card);
     });
   }
@@ -184,19 +186,20 @@
     svg.append(
       svgElement('path', {
         d: 'M8 0 L10 6 L16 8 L10 10 L8 16 L6 10 L0 8 L6 6 Z',
-        fill: '#a8ecff'
+        fill: 'var(--cyan-soft)'
       }),
-      svgElement('circle', { cx: '8', cy: '8', r: '1.5', fill: '#fff' })
+      svgElement('circle', { cx: '8', cy: '8', r: '1.5', fill: 'var(--text)' })
     );
     return svg;
   }
 
   function renderCapacity(metrics) {
     const body = document.getElementById('capacity-body');
-    const summary = element('div', 'm', Yitran.config.formatLabel(
+    const summary = element('div', 'm capacity-summary', Yitran.config.formatLabel(
       labels().capacity.totalMonitored,
       { capacity: Yitran.config.formatNumber(metrics.totalKva) }
     ));
+    summary.setAttribute('data-fit', '');
     const bars = element('div', 'cb chart-bars');
     const axisTitle = element('span', 'cb-axis-title', labels().common.kva);
     axisTitle.setAttribute('aria-hidden', 'true');
@@ -223,12 +226,16 @@
         entry[0] + ' • ' + entry[1] + ' (' + percent.toFixed(1) + '%)');
       const plot = element('div', 'cb-plot');
       const barArea = element('div', 'cb-bar-area');
-      barArea.appendChild(element('b', 'cb-value', entry[1]));
+      const value = element('b', 'cb-value', entry[1]);
+      value.setAttribute('data-fit', '');
+      barArea.appendChild(value);
       const bar = element('i', 'cb-bar');
       bar.style.height = barHeight;
       barArea.appendChild(bar);
       plot.appendChild(barArea);
-      column.append(plot, element('span', 'cb-label', entry[0]));
+      const label = element('span', 'cb-label', entry[0]);
+      label.setAttribute('data-fit', '');
+      column.append(plot, label);
       bars.appendChild(column);
     });
     bars.appendChild(renderSparkle());

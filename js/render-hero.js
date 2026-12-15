@@ -106,10 +106,10 @@
       r: '82%'
     });
     sphereGradient.append(
-      svgElement('stop', { offset: '0%', 'stop-color': '#d9fbff', 'stop-opacity': '.9' }),
-      svgElement('stop', { offset: '24%', 'stop-color': '#54c5df', 'stop-opacity': '.76' }),
-      svgElement('stop', { offset: '62%', 'stop-color': '#0b4968', 'stop-opacity': '.9' }),
-      svgElement('stop', { offset: '100%', 'stop-color': '#031323', 'stop-opacity': '.98' })
+      svgElement('stop', { offset: '0%', 'stop-color': 'var(--text)', 'stop-opacity': '.9' }),
+      svgElement('stop', { offset: '24%', 'stop-color': 'var(--cyan-soft)', 'stop-opacity': '.76' }),
+      svgElement('stop', { offset: '62%', 'stop-color': 'var(--bg-2)', 'stop-opacity': '.9' }),
+      svgElement('stop', { offset: '100%', 'stop-color': 'var(--bg-0)', 'stop-opacity': '.98' })
     );
     definitions.appendChild(sphereGradient);
 
@@ -190,7 +190,7 @@
         width: '30',
         height: '17',
         rx: '2',
-        fill: '#061a2b',
+        fill: 'var(--bg-1)',
         stroke: 'currentColor',
         'stroke-width': '1.8'
       }),
@@ -231,7 +231,7 @@
       'stroke-dasharray': '1',
       'stroke-dashoffset': '0',
       fill: 'none',
-      stroke: '#55dfff',
+      stroke: 'var(--cyan-soft)',
       'stroke-opacity': '.62',
       'stroke-width': '1.5',
       filter: 'url(#hero-soft-glow)'
@@ -307,7 +307,7 @@
     bottom.appendChild(svgElement('path', {
       class: 'hero-band-bottom',
       d: path,
-      fill: '#020a13',
+      fill: 'var(--bg-0)',
       'fill-opacity': '.45',
       stroke: group.color,
       'stroke-opacity': '.45',
@@ -327,7 +327,7 @@
       class: 'hero-band-inner-edge',
       d: ellipseArc(fragment.end, fragment.start, innerRx, innerRy),
       fill: 'none',
-      stroke: '#e5fbff',
+      stroke: 'var(--text)',
       'stroke-opacity': '.7',
       'stroke-width': '1.2'
     }));
@@ -468,7 +468,7 @@
           cx: node.x.toFixed(1),
           cy: node.y.toFixed(1),
           r: '2',
-          fill: '#fff'
+          fill: 'var(--text)'
         })
       );
     });
@@ -535,7 +535,7 @@
     warning.append(
       svgElement('path', {
         d: 'M0 -21 L19 12 H-19 Z',
-        fill: '#201806',
+        fill: 'var(--amber-dark)',
         'fill-opacity': '.9',
         stroke: group.color,
         'stroke-width': '2.5'
@@ -576,7 +576,7 @@
       cy: sphereCenterY,
       r: '126',
       fill: 'none',
-      stroke: '#8feaff',
+      stroke: 'var(--cyan-soft)',
       'stroke-opacity': '.3',
       'stroke-width': '1.2'
     }));
@@ -585,7 +585,7 @@
       cy: sphereCenterY,
       r: '118',
       fill: 'url(#hero-sphere)',
-      stroke: '#a7f1ff',
+      stroke: 'var(--cyan-soft)',
       'stroke-width': '2',
       filter: 'url(#hero-glow)'
     }));
@@ -593,7 +593,7 @@
       class: 'hero-sphere-highlight',
       d: 'M348 194 C363 145 398 120 441 119',
       fill: 'none',
-      stroke: '#e9fcff',
+      stroke: 'var(--text)',
       'stroke-opacity': '.45',
       'stroke-width': '2',
       filter: 'url(#hero-soft-glow)'
@@ -601,8 +601,8 @@
 
     const transformer = svgElement('g', {
       transform: 'translate(' + centerX + ' 148)',
-      stroke: '#c4f5ff',
-      fill: '#082a43',
+      stroke: 'var(--cyan-soft)',
+      fill: 'var(--bg-2)',
       'stroke-width': '2',
       'stroke-linejoin': 'round',
       filter: 'url(#hero-soft-glow)'
@@ -624,7 +624,7 @@
         x: centerX,
         y: '262',
         'text-anchor': 'middle',
-        fill: '#fff',
+        fill: 'var(--text)',
         'font-size': (sphereRadius * .78).toFixed(1),
         'font-weight': '700',
         filter: 'url(#hero-soft-glow)'
@@ -643,7 +643,7 @@
         x: centerX,
         y: '320',
         'text-anchor': 'middle',
-        fill: '#c8e8f7',
+        fill: 'var(--text-dim)',
         'font-size': (sphereRadius * .16).toFixed(1)
       });
     const formattedCapacity = Yitran.config.formatNumber(metrics.totalKva);
@@ -666,7 +666,7 @@
         x: centerX,
         y: '294',
         'text-anchor': 'middle',
-        fill: '#fff',
+        fill: 'var(--text)',
         'font-size': (sphereRadius * .2).toFixed(1),
         'font-weight': '700',
         'letter-spacing': '1'
@@ -677,7 +677,7 @@
         x: centerX,
         y: '338',
         'text-anchor': 'middle',
-        fill: '#8db4cf',
+        fill: 'var(--text-dim)',
         'font-size': (sphereRadius * .1).toFixed(1)
       }, labels().hero.totalCapacity)
     );
@@ -752,7 +752,7 @@
       cy: anchor.y.toFixed(1),
       r: '4',
       fill: group.color,
-      stroke: '#fff',
+      stroke: 'var(--text)',
       'stroke-width': '1',
       filter: 'url(#hero-glow)'
     }));

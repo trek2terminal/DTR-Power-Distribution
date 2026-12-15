@@ -21,12 +21,17 @@
   }
 
   function makeLogo() {
-    const logo = makeElement('div', 'appbar-brand modal-brand');
-    const image = document.createElement('img');
-    image.src = 'assets/yitran-dark.png';
-    image.alt = labels().common.logoAlt;
-    logo.appendChild(image);
-    return logo;
+    const template = byId('logo-template');
+    if (!template || !template.content.firstElementChild) {
+      throw new Error('Logo template is missing.');
+    }
+    return template.content.firstElementChild.cloneNode(true);
+  }
+
+  function mountPageLogos() {
+    document.querySelectorAll('.logo-slot').forEach(function (slot) {
+      slot.replaceChildren(makeLogo());
+    });
   }
 
   function makeCloseButton() {
@@ -40,6 +45,7 @@
     const header = makeElement('header', 'modal-header');
     if (includeLogo) header.appendChild(makeLogo());
     const heading = makeElement('h2', 'card-title', title);
+    heading.setAttribute('data-fit', '');
     heading.id = headingId;
     header.append(heading, makeCloseButton());
     return header;
@@ -135,6 +141,7 @@
     if (afterClose) afterClose();
     if (restoreFocus !== false) focusPreviousElement();
     else previousFocus = null;
+    Yitran.fit.run();
   }
 
   function closeOverlay(afterClose, restoreFocus) {
@@ -169,6 +176,7 @@
     overlay.classList.remove('is-closing');
     overlay.replaceChildren(dialog);
     overlay.hidden = false;
+    Yitran.fit.run();
     dialog.querySelector('.modal-close').addEventListener('click', function () {
       closeOverlay();
     });
@@ -386,7 +394,7 @@
     dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'subdivision-heading');
     addLiveBorder(dialog);
-    dialog.appendChild(makeHeader(labels().modal.selectSubdivision, 'subdivision-heading', false));
+    dialog.appendChild(makeHeader(labels().modal.selectSubdivision, 'subdivision-heading', true));
 
     const body = makeElement('div', 'modal-body');
     body.appendChild(makeElement('div', 'chip chip-cyan modal-count',
@@ -468,6 +476,7 @@
 
   function init(options) {
     handlers = options || {};
+    mountPageLogos();
     bindKeyboard();
     bindOverlay();
     if (handlers.showUploadOnInit !== false) showUpload();

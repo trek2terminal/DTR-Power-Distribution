@@ -8,6 +8,8 @@
 
   function renderHeader(metrics) {
     setText('header-subdivision', metrics.shortSubDivision);
+    setText('header-subdivision-suffix',
+      metrics.shortSubDivision + ' ' + Yitran.config.LABELS.header.subdivisionSuffix);
     setText('header-date', metrics.dataAsOf);
     setText('footer-date', metrics.dataAsOf);
     setText('header-installation-rate', metrics.pct.installed);

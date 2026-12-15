@@ -2,18 +2,16 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 html{
-  overflow-x:clip;
-  font-size:clamp(7px,.5208vw,20px);
+  font-size:var(--fs-root-landing);
   -webkit-text-size-adjust:100%;
 }
 body{
   min-height:100dvh;
-  overflow-x:clip;
   overflow-y:auto;
   background:var(--bg-0);
   color:var(--text);
   font-family:var(--font-body);
-  font-size:max(1.1rem,8px);
+  font-size:var(--fs-body-base);
   font-variant-numeric:tabular-nums;
   -webkit-font-smoothing:antialiased;
 }
@@ -93,12 +91,28 @@ input,select{font-family:var(--font-body)}
 }
 
 @media(min-width:1024px) and (orientation:landscape){
-  html[data-screen="dashboard"]{font-size:clamp(7px,min(0.7326vw,1.302vh),30px)}
+  html[data-screen="dashboard"]{
+    font-size:calc(clamp(7px,min(.7326vw,1.302vh),30px)*var(--fit,1));
+  }
   body[data-screen="dashboard"]{height:100dvh;min-height:0;overflow:hidden}
 }
 @media(max-width:1023px),(orientation:portrait){
-  html{font-size:clamp(10px,1.5vw,14px)}
+  html{font-size:var(--fs-root-tablet)}
 }
 @media(max-width:599px){
-  html{font-size:clamp(9px,2.6vw,12px)}
+  html{font-size:var(--fs-root-mobile)}
+}
+@media(min-width:1024px) and (orientation:landscape){
+  body.fit-scroll[data-screen="dashboard"]{
+    height:auto;
+    min-height:100dvh;
+    overflow:visible;
+  }
+  body.fit-scroll #dashboard.dash{
+    height:auto;
+    min-height:100dvh;
+    overflow:visible;
+  }
+  body.fit-scroll #dashboard .board{flex:initial}
+  body.fit-scroll #dashboard .board{grid-template-rows:auto auto}
 }

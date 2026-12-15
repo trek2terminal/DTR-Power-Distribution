@@ -15,6 +15,7 @@
     Yitran.render.hero(metrics);
     Yitran.render.right(metrics);
     Yitran.render.bottom(metrics);
+    Yitran.fit.run();
   }
 
   function chooseSubdivision(subdivision) {
@@ -25,6 +26,7 @@
       renderAll(metrics);
       document.getElementById('dashboard').hidden = false;
       document.getElementById('landing').hidden = true;
+      Yitran.fit.run();
     };
     currentMetrics = metrics;
     Yitran.motion.transitionToDashboard(mountDashboard, previousMetrics, metrics);
@@ -54,8 +56,6 @@
         openSubdivisionPicker();
       } else if (button.dataset.action === 'upload-file') {
         document.getElementById('landing-file-input').click();
-      } else if (button.dataset.action === 'print') {
-        root.print();
       }
     });
   }
@@ -104,21 +104,28 @@
 
   function applyStaticLabels() {
     const labels = Yitran.config.LABELS;
-    document.querySelectorAll('[data-label],[data-label-alt],[data-label-aria]').forEach(function (element) {
-      const attribute = element.hasAttribute('data-label-alt')
-        ? 'alt'
-        : element.hasAttribute('data-label-aria') ? 'aria-label' : null;
-      const path = element.getAttribute(attribute === 'alt'
-        ? 'data-label-alt'
-        : attribute === 'aria-label' ? 'data-label-aria' : 'data-label');
+    function resolveLabel(path) {
       const label = path.split('.').reduce(function (value, key) {
         return value && value[key];
       }, labels);
       if (typeof label !== 'string') {
         throw new Error('Unknown dashboard label: ' + path);
       }
-      if (attribute) element.setAttribute(attribute, label);
-      else element.textContent = label;
+      return label;
+    }
+
+    document.querySelectorAll('[data-label]').forEach(function (element) {
+      element.textContent = resolveLabel(element.getAttribute('data-label'));
+    });
+    [
+      ['data-label-alt', 'alt'],
+      ['data-label-aria', 'aria-label'],
+      ['data-label-title', 'title']
+    ].forEach(function (attributes) {
+      document.querySelectorAll('[' + attributes[0] + ']').forEach(function (element) {
+        element.setAttribute(attributes[1],
+          resolveLabel(element.getAttribute(attributes[0])));
+      });
     });
   }
 

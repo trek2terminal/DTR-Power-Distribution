@@ -5,8 +5,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-label="header.documentTitle"></title>
-  <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/rajdhani-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/base.css">
@@ -22,14 +20,14 @@
     <div class="bg-glow bg-glow-a"></div>
     <div class="bg-glow bg-glow-b"></div>
     <svg class="bg-cables" viewBox="0 0 1440 180" preserveAspectRatio="none">
-      <g stroke="#6fd" fill="none">
+      <g stroke="var(--cyan-soft)" fill="none">
         <path d="M-50 10 C150 115 320 5 520 45 S850 130 1060 38 S1300 35 1490 82"/>
         <path d="M-50 31 C170 134 335 25 535 65 S850 151 1075 58 S1310 54 1490 101"/>
         <path d="M-40 54 C140 148 330 48 510 82 S850 169 1080 80 S1310 76 1490 119"/>
       </g>
     </svg>
     <svg class="bg-art-left" viewBox="0 0 300 330">
-      <g stroke="#6fd" fill="none" stroke-width="1.5">
+      <g stroke="var(--cyan-soft)" fill="none" stroke-width="1.5">
         <path d="M150 4 L88 330 M150 4 L212 330 M121 156 L179 156 M105 220 L195 220 M88 286 L212 286"/>
         <path d="M68 58 H232 M84 90 H216 M102 124 H198 M68 58 L216 90 M232 58 L84 90 M84 90 L198 124 M216 90 L102 124"/>
         <path d="M121 156 L195 220 M179 156 L105 220 M105 220 L212 286 M195 220 L88 286"/>
@@ -37,7 +35,7 @@
       </g>
     </svg>
     <svg class="bg-art-right" viewBox="0 0 500 300">
-      <g stroke="#6fd" fill="none" stroke-width="1.5">
+      <g stroke="var(--cyan-soft)" fill="none" stroke-width="1.5">
         <path d="M38 85 H418 M48 101 H408 M70 82 V214 M132 82 V214 M194 82 V214 M256 82 V214 M318 82 V214 M380 82 V214"/>
         <path d="M54 135 H398 M54 145 H398 M70 135 V180 M132 135 V180 M194 135 V180 M256 135 V180 M318 135 V180 M380 135 V180"/>
         <rect x="162" y="178" width="68" height="72" rx="2"/>
@@ -48,17 +46,20 @@
     </svg>
     <div class="bg-vignette"></div>
   </div>
+  <template id="logo-template">
+    <span class="logo" role="img" aria-label="Yitran">
+      <img src="assets/yitran-logo.png" alt="">
+    </span>
+  </template>
   <section class="landing-page" id="landing" aria-labelledby="landing-heading">
     <header class="appbar landing-top">
-      <div class="appbar-brand landing-brand">
-        <img src="assets/yitran-dark.png" alt="" data-label-alt="common.logoAlt">
-      </div>
+      <div class="appbar-brand landing-brand logo-slot"></div>
       <div class="appbar-actions landing-actions">
-        <button class="btn btn-primary" type="button" data-action="upload-file">
+        <button class="btn btn-primary" type="button" data-action="upload-file" data-label-aria="landing.uploadButton" data-label-title="landing.uploadButton">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span data-label="landing.uploadButton"></span>
+          <span class="btn-label" data-label="landing.uploadButton"></span>
         </button>
       </div>
     </header>
@@ -151,32 +152,27 @@
   <div class="dash" id="dashboard" hidden>
     <header class="hd" id="header">
       <div class="appbar dashboard-appbar">
-        <div class="appbar-brand"><img src="assets/yitran-dark.png" alt="" data-label-alt="common.logoAlt"></div>
-        <div class="appbar-breadcrumb"><span class="chip chip-cyan" data-bind="subdivision" id="header-subdivision"></span></div>
+        <div class="appbar-brand logo-slot"></div>
+        <div class="appbar-breadcrumb"><span class="chip chip-cyan" data-fit data-bind="subdivision" id="header-subdivision"></span></div>
         <nav class="appbar-actions" data-label-aria="header.dashboardActions">
-          <button class="btn btn-ghost" type="button" data-action="upload-file" data-label-aria="modal.uploadNewFile">
+          <button class="btn btn-ghost" type="button" data-action="upload-file" data-label-aria="modal.uploadNewFile" data-label-title="modal.uploadNewFile">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <span class="btn-label" data-label="modal.uploadNewFile"></span>
           </button>
-          <button class="btn btn-ghost" type="button" data-action="change-subdivision" data-label-aria="kpi.changeSubdivision">
+          <button class="btn btn-ghost" type="button" data-action="change-subdivision" data-label-aria="kpi.changeSubdivision" data-label-title="kpi.changeSubdivision">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 7h15m0 0-4-4m4 4-4 4M20 17H5m0 0 4 4m-4-4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <span class="btn-label" data-label="kpi.changeSubdivision"></span>
-          </button>
-          <button class="btn btn-icon btn-ghost" type="button" data-action="print" data-label-aria="header.print">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
           </button>
         </nav>
       </div>
       <div class="dashboard-summary">
         <div class="brand-block">
           <h1 data-label="header.title"></h1>
-          <div class="s1" data-label="header.subdivisionSuffix"></div>
+          <div class="s1" id="header-subdivision-suffix"></div>
           <div class="s2">
             <span><span data-label="header.dataAsOf"></span> <b id="header-date"></b></span>
             <span><span data-label="header.installationRate"></span> <b id="header-installation-rate"></b></span>
@@ -184,26 +180,26 @@
           </div>
         </div>
         <div class="kp card">
-          <div><span data-label="kpi.registered"></span><b><span id="kpi-total"></span> <span data-label="common.dts"></span></b></div>
-          <div><span data-label="kpi.installed"></span><b><span id="kpi-installed"></span> (<span id="kpi-installed-pct"></span>)</b></div>
-          <div><span data-label="kpi.notInstalled"></span><b><span id="kpi-not-installed"></span> (<span id="kpi-not-installed-pct"></span>)</b></div>
-          <div><span data-label="kpi.duplicates"></span><b><span id="kpi-duplicates"></span> (<span id="kpi-duplicates-pct"></span>)</b></div>
-          <div><span data-label="kpi.capacityKpi"></span><b><span id="kpi-capacity"></span> <span data-label="common.kva"></span></b></div>
+          <div><span data-fit data-label="kpi.registered"></span><b data-fit><span id="kpi-total"></span> <span data-label="common.dts"></span></b></div>
+          <div><span data-fit data-label="kpi.installed"></span><b data-fit><span id="kpi-installed"></span> (<span id="kpi-installed-pct"></span>)</b></div>
+          <div><span data-fit data-label="kpi.notInstalled"></span><b data-fit><span id="kpi-not-installed"></span> (<span id="kpi-not-installed-pct"></span>)</b></div>
+          <div><span data-fit data-label="kpi.duplicates"></span><b data-fit><span id="kpi-duplicates"></span> (<span id="kpi-duplicates-pct"></span>)</b></div>
+          <div><span data-fit data-label="kpi.capacityKpi"></span><b data-fit><span id="kpi-capacity"></span> <span data-label="common.kva"></span></b></div>
         </div>
       </div>
     </header>
     <main class="board">
       <aside class="col-left">
         <section class="card panel" id="assets">
-          <h3 class="card-title" data-label="panels.assets"></h3>
+          <h3 class="card-title" data-fit data-label="panels.assets"></h3>
           <div class="panel-body" id="assets-body"></div>
         </section>
         <section class="card panel" id="reasons">
-          <h3 class="card-title"><span data-label="panels.reasons"></span> (<span id="reasons-count"></span> <span data-label="common.dts"></span>)</h3>
+          <h3 class="card-title" data-fit><span data-label="panels.reasons"></span> (<span id="reasons-count"></span> <span class="title-case" data-label="common.dts"></span>)</h3>
           <div class="panel-body" id="reasons-body"></div>
         </section>
         <section class="card panel" id="recent">
-          <h3 class="card-title"><span data-label="panels.recent"></span> (<span data-bind="subdivision" id="recent-subdivision"></span>)</h3>
+          <h3 class="card-title" data-fit><span data-label="panels.recent"></span> (<span data-bind="subdivision" id="recent-subdivision"></span>)</h3>
           <div class="panel-body" id="recent-body"></div>
         </section>
       </aside>
@@ -213,21 +209,21 @@
       </section>
       <div class="bottom">
         <section class="card panel" id="spectrum">
-          <h3 class="card-title" data-label="panels.spectrum"></h3>
+          <h3 class="card-title" data-fit data-label="panels.spectrum"></h3>
           <div class="panel-body" id="spectrum-body"></div>
         </section>
         <section class="card panel" id="footprint">
-          <h3 class="card-title"><span data-label="panels.footprint"></span> (<span data-bind="subdivision" id="footprint-subdivision"></span>)</h3>
+          <h3 class="card-title" data-fit><span data-label="panels.footprint"></span> (<span data-bind="subdivision" id="footprint-subdivision"></span>)</h3>
           <div class="panel-body" id="footprint-body"></div>
         </section>
       </div>
       <aside class="col-right">
         <section class="card panel" id="status">
-          <h3 class="card-title" data-label="panels.status"></h3>
+          <h3 class="card-title" data-fit data-label="panels.status"></h3>
           <div class="panel-body" id="status-body"></div>
         </section>
         <section class="card panel" id="capacity">
-          <h3 class="card-title"><span data-label="panels.capacity"></span> (<span data-label="common.kvaUpper"></span>)</h3>
+          <h3 class="card-title" data-fit><span data-label="panels.capacity"></span> (<span data-label="common.kvaUpper"></span>)</h3>
           <div class="panel-body" id="capacity-body"></div>
         </section>
       </aside>
@@ -253,6 +249,7 @@
   <script src="js/render-right.js"></script>
   <script src="js/render-bottom.js"></script>
   <script src="js/motion.js"></script>
+  <script src="js/fit.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

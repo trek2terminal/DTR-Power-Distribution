@@ -1,7 +1,7 @@
 /* Dashboard colours, labels, column aliases, and shared formatting helpers. */
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
-  const colors = { I: '#2cff8a', N: '#ff4a5a', D: '#ffb02e' };
+  const colors = { I: 'var(--green)', N: 'var(--red)', D: 'var(--amber)' };
   const LABELS = {
     landing: {
       uploadButton: 'Upload file',
@@ -48,8 +48,7 @@
       footerDataAsOf: 'DATA AS OF',
       installationRate: 'INSTALLATION RATE:',
       source: 'SOURCE: DCU INSTALLATION SURVEY',
-      dashboardActions: 'Dashboard actions',
-      print: 'Print dashboard'
+      dashboardActions: 'Dashboard actions'
     },
     kpi: {
       registered: 'TOTAL REGISTERED:',

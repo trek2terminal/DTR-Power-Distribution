@@ -69,11 +69,11 @@
     gradient.setAttribute('y2', '1');
     const gradientStart = svgElement('stop');
     gradientStart.setAttribute('offset', '0%');
-    gradientStart.setAttribute('stop-color', '#3ad0ff');
+    gradientStart.setAttribute('stop-color', 'var(--cyan)');
     gradientStart.setAttribute('stop-opacity', '.32');
     const gradientEnd = svgElement('stop');
     gradientEnd.setAttribute('offset', '100%');
-    gradientEnd.setAttribute('stop-color', '#3ad0ff');
+    gradientEnd.setAttribute('stop-color', 'var(--cyan)');
     gradientEnd.setAttribute('stop-opacity', '0');
     gradient.append(gradientStart, gradientEnd);
 
@@ -107,7 +107,7 @@
     curve.setAttribute('class', 'assets-curve-line');
     curve.setAttribute('d', line);
     curve.setAttribute('fill', 'none');
-    curve.setAttribute('stroke', '#3ad0ff');
+    curve.setAttribute('stroke', 'var(--cyan)');
     curve.setAttribute('stroke-width', '2');
     curve.setAttribute('pathLength', '1');
     curve.setAttribute('stroke-dasharray', '1');
@@ -121,8 +121,8 @@
     endpoint.setAttribute('cx', last.x.toFixed(1));
     endpoint.setAttribute('cy', last.y.toFixed(1));
     endpoint.setAttribute('r', '2.5');
-    endpoint.setAttribute('fill', '#fff');
-    endpoint.setAttribute('stroke', '#3ad0ff');
+    endpoint.setAttribute('fill', 'var(--text)');
+    endpoint.setAttribute('stroke', 'var(--cyan)');
     endpoint.setAttribute('stroke-width', '1.5');
     endpoint.setAttribute('filter', 'url(#curve-glow)');
     svg.appendChild(endpoint);
@@ -134,12 +134,15 @@
     const subdivision = metrics.shortSubDivision.replace(' ', '-');
     const subtitle = element('div', 'assets-subtitle',
       Yitran.config.formatLabel(labels().assets.totalTransformers, { subdivision: subdivision }));
+    subtitle.setAttribute('data-fit', '');
 
     const capacity = element('div', 'm',
       Yitran.config.formatLabel(labels().assets.monitoredCapacity, {
         capacity: Yitran.config.formatNumber(metrics.totalKva)
       }));
+    capacity.setAttribute('data-fit', '');
     const curveTitle = element('div', 'm assets-curve-title', labels().assets.curveTitle);
+    curveTitle.setAttribute('data-fit', '');
 
     const total = element('div', 'big', metrics.total);
     total.setAttribute('data-count', metrics.total);
@@ -149,16 +152,19 @@
       capacity
     ];
     if (metrics.hasDateData) {
+      const monthAddition = element('div', 'm assets-month-addition',
+        Yitran.config.formatLabel(labels().assets.monthAdds, {
+          count: metrics.monthAdds
+        }));
+      monthAddition.setAttribute('data-fit', '');
       contents.push(
         curveTitle,
         renderCurve(metrics),
-        element('div', 'm assets-month-addition',
-          Yitran.config.formatLabel(labels().assets.monthAdds, {
-            count: metrics.monthAdds
-          }))
+        monthAddition
       );
     } else {
       const noDateMessage = element('div', 'm assets-empty', labels().assets.noDateData);
+      noDateMessage.setAttribute('data-fit', '');
       contents.push(noDateMessage);
     }
     body.replaceChildren.apply(body, contents);
@@ -178,7 +184,11 @@
       const row = element('div', 'r');
       row.setAttribute('data-reason', entry[0]);
       row.setAttribute('data-count', entry[1]);
-      row.append(element('span', '', entry[0] + ':'), element('b', '', entry[1]));
+      const reasonName = element('span', '', entry[0] + ':');
+      reasonName.setAttribute('data-fit', '');
+      const reasonCount = element('b', '', entry[1]);
+      reasonCount.setAttribute('data-fit', '');
+      row.append(reasonName, reasonCount);
       const bar = element('div', 'bar reason-bar');
       bar.setAttribute('data-reason', entry[0]);
       bar.setAttribute('data-count', entry[1]);
@@ -225,6 +235,7 @@
         : record.kva + ' ' + labels().common.kva));
       const status = element('span', 'chip ' + variants[record.status],
         labels().statuses[record.status].recent);
+      status.setAttribute('data-fit', '');
       const statusCell = element('td');
       statusCell.appendChild(status);
       row.appendChild(statusCell);

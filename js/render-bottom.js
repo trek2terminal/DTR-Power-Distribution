@@ -25,6 +25,14 @@
     return node;
   }
 
+  function tokenMilliseconds(name) {
+    const value = root.getComputedStyle(document.documentElement)
+      .getPropertyValue(name).trim();
+    const amount = Number.parseFloat(value);
+    if (!Number.isFinite(amount)) throw new Error('Invalid duration token: ' + name);
+    return value.slice(-2) === 'ms' ? amount : amount * 1000;
+  }
+
   function statusShares(metrics) {
     const statuses = [
       { key: 'I', count: metrics.installed },
@@ -211,7 +219,7 @@
       pattern.appendChild(svgElement('path', {
         d: 'M' + grid.size + ' 0 H0 V' + grid.size,
         fill: 'none',
-        stroke: '#1c4f73',
+        stroke: 'var(--map-grid)',
         'stroke-opacity': '.45',
         'stroke-width': '.8'
       }));
@@ -225,8 +233,8 @@
       r: '76%'
     });
     vignette.append(
-      svgElement('stop', { offset: '55%', 'stop-color': '#030b14', 'stop-opacity': '0' }),
-      svgElement('stop', { offset: '100%', 'stop-color': '#030b14', 'stop-opacity': '.58' })
+      svgElement('stop', { offset: '55%', 'stop-color': 'var(--bg-0)', 'stop-opacity': '0' }),
+      svgElement('stop', { offset: '100%', 'stop-color': 'var(--bg-0)', 'stop-opacity': '.58' })
     );
     definitions.appendChild(vignette);
 
@@ -255,7 +263,7 @@
     });
     svg.appendChild(definitions);
     svg.append(
-      svgElement('rect', { width: '400', height: '200', fill: '#061a2e' }),
+      svgElement('rect', { width: '400', height: '200', fill: 'var(--bg-1)' }),
       svgElement('rect', { width: '400', height: '200', fill: 'url(#map-grid-a)' }),
       svgElement('rect', {
         width: '400',
@@ -265,12 +273,12 @@
       }),
       svgElement('path', {
         d: 'M-20 137 C42 103 83 92 137 108 S229 151 294 110 S365 60 422 76 L422 99 C363 83 337 131 293 147 S220 171 139 130 S51 126 -20 163 Z',
-        fill: '#0b3b4a',
+        fill: 'var(--map-water)',
         'fill-opacity': '.4'
       }),
       svgElement('path', {
         d: 'M244 20 C278 5 331 13 365 34 C386 48 382 72 355 78 C328 84 306 68 281 79 C255 89 226 70 223 51 C220 36 228 27 244 20 Z',
-        fill: '#0a3a2e',
+        fill: 'var(--map-land)',
         'fill-opacity': '.4'
       }),
       svgElement('rect', {
@@ -343,7 +351,9 @@
         color: colors[point.status]
       });
       if (isAnomaly) {
-        ping.style.animationDelay = (1 + point.index % 6 * .8).toFixed(1) + 's';
+        const start = tokenMilliseconds('--d-map-idle-ping-start');
+        const stagger = tokenMilliseconds('--d-map-idle-ping-stagger');
+        ping.style.animationDelay = start + point.index % 6 * stagger + 'ms';
       }
       const dot = svgElement('circle', {
         class: 'map-point-dot',
@@ -351,7 +361,7 @@
         cy: point.y.toFixed(1),
         r: dotRadius.toFixed(2),
         fill: colors[point.status],
-        stroke: '#030b14',
+        stroke: 'var(--bg-0)',
         'stroke-width': '1',
         'vector-effect': 'non-scaling-stroke'
       });
@@ -383,8 +393,7 @@
         x: '200',
         y: '105',
         'text-anchor': 'middle',
-        fill: '#8db4cf',
-        'font-size': '14',
+        fill: 'var(--text-dim)',
         role: 'status'
       }, labels().map.noGps));
       svg.appendChild(data);
@@ -395,7 +404,7 @@
       data.appendChild(svgElement('path', {
         d: road,
         fill: 'none',
-        stroke: '#65a9c2',
+        stroke: 'var(--map-road)',
         'stroke-opacity': '.34',
         'stroke-width': '1'
       }));
@@ -499,7 +508,6 @@
       role: 'img',
       'aria-label': labels().map.accessibleName
     });
-    svg.style.display = 'block';
     addMapDefinitions(svg);
     container.append(svg, createMapLegend());
     body.replaceChildren(container);

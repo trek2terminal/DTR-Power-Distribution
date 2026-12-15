@@ -43,8 +43,8 @@
 }
 .hero-callout-title,.hero-callout-detail{
   paint-order:stroke;
-  stroke:rgba(3,11,20,.85);
-  stroke-width:5px;
+  stroke:var(--text-halo);
+  stroke-width:.5rem;
   stroke-linejoin:round;
   pointer-events:none;
 }
