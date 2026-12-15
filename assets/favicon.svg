@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Yitran Power Distribution</title>
+  <path d="M18 26h28v23H18zM14 25h36M23 49v4m18-4v4M20 53h24" fill="none" stroke="rgb(58 208 255)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+  <path d="M24 25v-8m8 8V12m8 13v-8" fill="none" stroke="rgb(127 230 255)" stroke-linecap="round" stroke-width="3"/>
+  <path d="m34 28-9 12h8l-3 10 11-14h-8l2-8z" fill="rgb(255 138 42)" stroke="rgb(255 176 46)" stroke-linejoin="round" stroke-width="1"/>
+</svg>
