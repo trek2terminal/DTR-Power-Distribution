@@ -1,17 +1,140 @@
-/* Dashboard header, columns, grid, and responsive layout. */
-#dashboard{position:relative;z-index:1;padding:14px 20px 20px;max-width:1500px;margin:0 auto}
+/* Full-bleed dashboard grid and screen, tablet, and phone arrangements. */
+#dashboard.dash{
+  position:relative;
+  z-index:1;
+  display:flex;
+  width:100%;
+  height:100dvh;
+  min-width:0;
+  flex-direction:column;
+  overflow:hidden;
+}
 #dashboard[hidden]{display:none}
-.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.hd{
+  display:flex;
+  flex:0 0 auto;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:1.4rem;
+  padding:1.5rem 3.5rem 1rem;
+}
 .brand-block{flex:1 1 auto;min-width:0}
-.kp{flex:0 0 auto}
-.logo{display:flex;align-items:center;gap:6px;font-weight:700;font-size:20px;color:var(--cy);letter-spacing:1px}
-.brand-block .logo img{display:block;width:auto;height:38px}
-h1{margin:0;font-size:34px;letter-spacing:1px;line-height:1.05;text-shadow:0 0 18px #3ad0ff66}
-.s1{color:#c7e3f5;font-size:15px;letter-spacing:.6px;margin-top:4px}
-.s2{color:var(--mu);font-size:12px;margin-top:6px;display:flex;gap:26px;flex-wrap:wrap}
-.s2 b{color:var(--gr)}
-.grid{display:grid;grid-template-columns:300px 1fr 300px;gap:14px;margin-top:12px}
-.col{display:flex;flex-direction:column;gap:12px;min-width:0}
-.bottom{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin-top:12px}
+.kp{width:53rem;max-width:53rem;flex:0 0 53rem;align-self:flex-start}
+.logo{display:flex;align-items:center;gap:.6rem;font-size:2rem;font-weight:700;color:var(--cyan);letter-spacing:.1rem}
+.brand-block .logo img{display:block;width:auto;height:2rem}
+h1{margin:0;font-size:2.8rem;letter-spacing:.1rem;line-height:1.05;text-shadow:0 0 1.8rem #3ad0ff66}
+.s1{margin-top:.4rem;color:#c7e3f5;font-size:1.4rem;letter-spacing:.06rem}
+.s2{display:flex;flex-wrap:wrap;gap:1rem 2.6rem;margin-top:.6rem;color:var(--muted);font-size:max(1.1rem,8px)}
+.s2 b{color:var(--green)}
+.sw{margin-top:.8rem;padding:.4rem 1rem;border:1px solid var(--line);background:none;color:var(--cyan);font:inherit;font-size:max(1rem,8px);letter-spacing:.1rem;cursor:pointer}
+.sw:hover{background:#3ad0ff22}
+.board{
+  display:grid;
+  flex:1 1 0;
+  grid-template-columns:24rem minmax(0,1fr) 24rem;
+  grid-template-rows:minmax(0,1fr) 14.5rem;
+  gap:1.2rem 1.5rem;
+  min-width:0;
+  min-height:0;
+  padding:0 3.5rem 1.8rem;
+}
+.col-left,.col-right{
+  display:flex;
+  min-width:0;
+  min-height:0;
+  flex-direction:column;
+  gap:1.2rem;
+}
+.col-left{grid-column:1;grid-row:1/3}
+.col-right{grid-column:3;grid-row:1/3}
+.hero{grid-column:2;grid-row:1;min-width:0;min-height:0;overflow:hidden}
+.hero .cen{width:100%;height:100%;min-height:0}
+.hero .cen svg{display:block;width:100%;height:100%;max-width:none;overflow:hidden;object-fit:contain}
+.bottom{
+  display:grid;
+  grid-column:2;
+  grid-row:2;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:end;
+  gap:1.5rem;
+  min-width:0;
+  min-height:0;
+}
+.col-left>.p,.col-right>.p,.bottom>.p{
+  display:flex;
+  min-width:0;
+  min-height:0;
+  flex-direction:column;
+}
+.panel-body{min-width:0;min-height:0;flex:1 1 auto}
+#assets{flex:25 1 0}
+#reasons{flex:20 1 0}
+#recent{flex:14 1 0}
+#status{flex:36 1 0}
+#capacity{flex:23.5 1 0}
+#spectrum{height:10rem;align-self:end}
+#footprint{height:100%}
 .note:empty{display:none}
-@media(max-width:1100px){.hd{flex-wrap:wrap}.grid,.bottom{grid-template-columns:1fr}.cen{min-height:0}h1{font-size:26px}.kp{overflow-x:auto;max-width:100%}}
+
+@media(max-width:1023px),(orientation:portrait){
+  #dashboard.dash{height:auto;min-height:100dvh;overflow:visible}
+  .hd{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding:1.5rem 2rem 1rem}
+  .hd .kp{display:grid;width:100%;max-width:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;overflow:visible;flex:none}
+  .hd .kp>div{min-width:0;padding:0 .8rem;white-space:normal}
+  .kp>div:nth-child(-n+3){grid-column:span 2}
+  .kp>div:nth-child(n+4){grid-column:span 3}
+  .kp>div:nth-child(3),.kp>div:last-child{border-right:0}
+  .board{
+    flex:none;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto auto auto;
+    grid-template-areas:"hero hero" "left right" "bottom bottom";
+    gap:1.2rem;
+    padding:0 2rem 2rem;
+  }
+  .hero{grid-area:hero;height:auto;aspect-ratio:800/520}
+  .col-left{grid-area:left}
+  .col-right{grid-area:right}
+  #assets,#reasons,#recent,#status,#capacity{flex:none}
+  .col-left>.p,.col-right>.p{min-height:14rem;flex:1 1 14rem}
+  .col-left>.p,.col-right>.p{min-height:0}
+  #status-body{flex:none}
+  #status-body .st{min-height:8rem;flex:none}
+  .bottom{grid-area:bottom;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  #spectrum{height:10rem;min-height:10rem}
+  #footprint{height:14.5rem;min-height:14.5rem}
+}
+
+@media(max-width:599px){
+  body{height:auto;min-height:100dvh;overflow-x:clip;overflow-y:auto}
+  #dashboard.dash{
+    display:grid;
+    height:auto;
+    min-height:100dvh;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"brand" "kpis" "hero" "assets" "status" "reasons" "capacity" "recent" "spectrum" "footprint";
+    gap:1rem;
+    overflow:visible;
+  }
+  .hd,.board,.col-left,.col-right,.bottom{display:contents}
+  .brand-block{grid-area:brand;padding:1.2rem 1.2rem 0}
+  .hd .kp{grid-area:kpis;width:auto;margin:0 1.2rem 1rem;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+  .hd .kp>div{grid-column:auto!important;padding:.7rem .8rem;border-bottom:1px solid #1b6a9466;font-size:max(1rem,8px)}
+  .kp>div:nth-child(3),.kp>div:last-child{border-right:0}
+  .hd .kp b{font-size:1.3rem}
+  .hero{grid-area:hero;height:auto;margin:0 1.2rem;aspect-ratio:800/520}
+  #assets{grid-area:assets}
+  #status{grid-area:status}
+  #reasons{grid-area:reasons}
+  #capacity{grid-area:capacity}
+  #recent{grid-area:recent}
+  #spectrum{grid-area:spectrum}
+  #footprint{grid-area:footprint}
+  #assets,#status,#reasons,#capacity,#recent,#spectrum,#footprint{height:auto;min-height:0;margin:0 1.2rem}
+  #assets,#reasons,#recent,#status,#capacity,#spectrum,#footprint{flex:none}
+  #status-body{flex:none}
+  #status-body .st{min-height:8rem;flex:none}
+  #spectrum{min-height:10rem}
+  #footprint{min-height:14.5rem}
+  .note{display:none}
+}

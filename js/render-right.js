@@ -190,7 +190,7 @@
       const column = element('div', 'cb-column');
       column.appendChild(element('b', '', entry[1]));
       const bar = element('i', 'cb-bar');
-      bar.style.height = entry[1] / metrics.capacityMaxCount * 140 + 'px';
+      bar.style.height = entry[1] / metrics.capacityMaxCount * 14 + 'rem';
       column.append(bar, element('span', 'cb-label', entry[0]));
       bars.appendChild(column);
     });

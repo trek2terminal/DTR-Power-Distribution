@@ -1,4 +1,4 @@
-/* Global design tokens, typography, and layered control-room background. */
+/* Global design tokens, responsive type scale, and full-window background. */
 :root{
   --bg:#04101c;
   --panel:rgba(7,28,47,.8);
@@ -9,10 +9,10 @@
   --green:#2cff8a;
   --red:#ff4a4a;
   --amber:#ffb02e;
-  --glow-cyan:0 0 18px rgba(58,208,255,.35);
-  --glow-green:0 0 18px rgba(44,255,138,.35);
-  --glow-red:0 0 18px rgba(255,74,74,.35);
-  --glow-amber:0 0 18px rgba(255,176,46,.35);
+  --glow-cyan:0 0 1.8rem rgba(58,208,255,.35);
+  --glow-green:0 0 1.8rem rgba(44,255,138,.35);
+  --glow-red:0 0 1.8rem rgba(255,74,74,.35);
+  --glow-amber:0 0 1.8rem rgba(255,176,46,.35);
   --bg-image:none;
   /* Optional local photo: --bg-image:url("../assets/bg.jpg"); */
   --pn:var(--panel);
@@ -26,46 +26,50 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
+html{overflow-x:clip}
+html{font-size:10px}
 body{
+  min-height:100dvh;
+  overflow-x:clip;
+  overflow-y:auto;
   background:var(--bg);
   color:var(--text);
   font-family:"Rajdhani","Orbitron","Segoe UI",Arial,sans-serif;
+  font-size:max(1.1rem,8px);
   font-variant-numeric:tabular-nums;
-  min-height:100vh;
-  overflow-x:hidden;
 }
-h1,h2,h3{font-weight:700;letter-spacing:1px}
+h1,h2,h3{font-weight:700;letter-spacing:.1rem}
 .bgl{
   position:fixed;
-  inset:0;
   z-index:0;
+  inset:0;
   overflow:hidden;
   background:linear-gradient(#06182a,#030c16);
 }
 .bgl::before{
-  content:"";
   position:absolute;
-  inset:0;
   z-index:0;
+  inset:0;
   background-image:var(--bg-image);
   background-position:center;
   background-size:cover;
   background-repeat:no-repeat;
   opacity:.35;
+  content:"";
   pointer-events:none;
 }
 .bgl::after{
-  content:"";
   position:absolute;
-  inset:0;
   z-index:1;
+  inset:0;
   background-image:
     radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(0,0,0,.35) 100%),
-    repeating-linear-gradient(90deg,rgba(58,208,255,.03) 0 1px,transparent 1px 60px),
-    repeating-linear-gradient(0deg,rgba(58,208,255,.03) 0 1px,transparent 1px 60px),
+    repeating-linear-gradient(90deg,rgba(58,208,255,.03) 0 1px,transparent 1px 6rem),
+    repeating-linear-gradient(0deg,rgba(58,208,255,.03) 0 1px,transparent 1px 6rem),
     radial-gradient(ellipse 40% 50% at 98% 60%,rgba(10,90,122,.35) 0%,transparent 70%),
     radial-gradient(ellipse 40% 40% at 8% 20%,rgba(138,74,26,.27) 0%,transparent 70%),
     radial-gradient(ellipse 60% 50% at 50% 45%,rgba(14,74,99,.65) 0%,transparent 70%);
+  content:"";
   pointer-events:none;
 }
 .bgl svg{position:absolute;pointer-events:none}
@@ -74,23 +78,34 @@ h1,h2,h3{font-weight:700;letter-spacing:1px}
   z-index:2;
   fill:none;
   stroke:#6fd;
-  stroke-width:1.5;
+  stroke-width:.15rem;
   opacity:.18;
 }
-.bgl .bg-art-left{left:2%;width:300px;height:300px}
-.bgl .bg-art-right{right:1%;width:420px;height:300px}
+.bgl .bg-art-left{left:2%;width:30rem;height:30rem}
+.bgl .bg-art-right{right:1%;width:42rem;height:30rem}
 .bgl .bg-cables{
   top:0;
   left:0;
   z-index:2;
   width:100%;
-  height:180px;
+  height:18rem;
   fill:none;
   stroke:#6fd;
-  stroke-width:1.2;
+  stroke-width:.12rem;
   opacity:.17;
 }
 .glow-green{text-shadow:var(--glow-green)}
 .glow-red{text-shadow:var(--glow-red)}
 .glow-amber{text-shadow:var(--glow-amber)}
 .glow-cyan{text-shadow:var(--glow-cyan)}
+
+@media(min-width:1024px) and (orientation:landscape){
+  html{font-size:clamp(7px,min(0.7326vw,1.302vh),30px)}
+  body{height:100dvh;min-height:0;overflow:hidden}
+}
+@media(max-width:1023px),(orientation:portrait){
+  html{font-size:clamp(10px,1.5vw,14px)}
+}
+@media(max-width:599px){
+  html{font-size:clamp(9px,2.6vw,12px)}
+}

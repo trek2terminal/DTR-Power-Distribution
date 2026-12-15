@@ -39,7 +39,7 @@
       </g>
     </svg>
   </div>
-  <div class="dashboard" id="dashboard" hidden>
+  <div class="dash" id="dashboard" hidden>
     <header class="hd" id="header">
       <div class="brand-block">
         <div class="logo"><img src="assets/yitran-dark.png" alt="Yitran"></div>
@@ -60,8 +60,8 @@
         <div>INSTALLED CAPACITY:<b style="color:#3ad0ff"><span id="kpi-capacity"></span> kVA</b></div>
       </div>
     </header>
-    <main class="grid">
-      <aside class="col col-left">
+    <main class="board">
+      <aside class="col-left">
         <section class="p" id="assets">
           <h3>TOTAL ASSETS MATRIX</h3>
           <div class="panel-body" id="assets-body"></div>
@@ -75,10 +75,20 @@
           <div class="panel-body" id="recent-body"></div>
         </section>
       </aside>
-      <section class="col col-center" id="hero">
+      <section class="hero" id="hero">
         <div class="cen panel-body" id="hero-body"></div>
       </section>
-      <aside class="col col-right">
+      <div class="bottom">
+        <section class="p" id="spectrum">
+          <h3>FLUID SPECTRUM DISTRIBUTION</h3>
+          <div class="panel-body" id="spectrum-body"></div>
+        </section>
+        <section class="p" id="footprint">
+          <h3>GEOGRAPHICAL FOOTPRINT - AGARTALA SECTOR (<span data-bind="subdivision" id="footprint-subdivision"></span>)</h3>
+          <div class="panel-body" id="footprint-body"></div>
+        </section>
+      </div>
+      <aside class="col-right">
         <section class="p" id="status">
           <h3>STATUS BREAKDOWN</h3>
           <div class="panel-body" id="status-body"></div>
@@ -89,16 +99,6 @@
         </section>
       </aside>
     </main>
-    <section class="bottom">
-      <section class="p" id="spectrum">
-        <h3>FLUID SPECTRUM DISTRIBUTION</h3>
-        <div class="panel-body" id="spectrum-body"></div>
-      </section>
-      <section class="p" id="footprint">
-        <h3>GEOGRAPHICAL FOOTPRINT - AGARTALA SECTOR (<span data-bind="subdivision" id="footprint-subdivision"></span>)</h3>
-        <div class="panel-body" id="footprint-body"></div>
-      </section>
-    </section>
     <footer class="note" id="notes"></footer>
   </div>
   <div class="ov" id="ov">
