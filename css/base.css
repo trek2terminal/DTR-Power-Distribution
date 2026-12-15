@@ -1,8 +1,8 @@
 /* Global design tokens, responsive type scale, and full-window background. */
 :root{
   --bg:#04101c;
-  --panel:rgba(7,28,47,.8);
-  --line:#1b6a94;
+  --panel:rgba(8,30,52,.78);
+  --line:#2a7fae;
   --text:#e9f6ff;
   --muted:#8db4cf;
   --cyan:#3ad0ff;
@@ -44,7 +44,7 @@ h1,h2,h3{font-weight:700;letter-spacing:.1rem}
   z-index:0;
   inset:0;
   overflow:hidden;
-  background:linear-gradient(#06182a,#030c16);
+  background:linear-gradient(180deg,#06182a,#030c16);
 }
 .bgl::before{
   position:absolute;
@@ -63,13 +63,20 @@ h1,h2,h3{font-weight:700;letter-spacing:.1rem}
   z-index:1;
   inset:0;
   background-image:
-    radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(0,0,0,.35) 100%),
     repeating-linear-gradient(90deg,rgba(58,208,255,.03) 0 1px,transparent 1px 6rem),
     repeating-linear-gradient(0deg,rgba(58,208,255,.03) 0 1px,transparent 1px 6rem),
-    radial-gradient(ellipse 40% 50% at 98% 60%,rgba(10,90,122,.35) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 50% at 98% 60%,rgba(10,90,122,.42) 0%,transparent 70%),
     radial-gradient(ellipse 40% 40% at 8% 20%,rgba(138,74,26,.27) 0%,transparent 70%),
-    radial-gradient(ellipse 60% 50% at 50% 45%,rgba(14,74,99,.65) 0%,transparent 70%);
+    radial-gradient(ellipse 60% 50% at 50% 45%,rgba(14,74,99,.65) 0%,transparent 70%),
+    radial-gradient(ellipse at center,rgba(3,12,22,.25) 0%,rgba(3,12,22,.55) 100%);
   content:"";
+  pointer-events:none;
+}
+.bg-vignette{
+  position:absolute;
+  z-index:3;
+  inset:0;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.35) 100%);
   pointer-events:none;
 }
 .bgl svg{position:absolute;pointer-events:none}
@@ -79,7 +86,7 @@ h1,h2,h3{font-weight:700;letter-spacing:.1rem}
   fill:none;
   stroke:#6fd;
   stroke-width:.15rem;
-  opacity:.18;
+  opacity:.15;
 }
 .bgl .bg-art-left{left:2%;width:30rem;height:30rem}
 .bgl .bg-art-right{right:1%;width:42rem;height:30rem}
@@ -92,12 +99,20 @@ h1,h2,h3{font-weight:700;letter-spacing:.1rem}
   fill:none;
   stroke:#6fd;
   stroke-width:.12rem;
-  opacity:.17;
+  opacity:.15;
+  animation:bg-cable-drift 14s ease-in-out infinite alternate;
+}
+@keyframes bg-cable-drift{
+  from{transform:translate(-.4rem,-.2rem)}
+  to{transform:translate(.4rem,.3rem)}
 }
 .glow-green{text-shadow:var(--glow-green)}
 .glow-red{text-shadow:var(--glow-red)}
 .glow-amber{text-shadow:var(--glow-amber)}
 .glow-cyan{text-shadow:var(--glow-cyan)}
+@media(prefers-reduced-motion:reduce){
+  .bgl .bg-cables{animation:none}
+}
 
 @media(min-width:1024px) and (orientation:landscape){
   html{font-size:clamp(7px,min(0.7326vw,1.302vh),30px)}

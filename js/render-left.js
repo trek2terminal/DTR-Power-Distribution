@@ -121,16 +121,12 @@
 
   function renderAssets(metrics) {
     const body = document.getElementById('assets-body');
-    const subtitle = element('div', '', 'Total Transformers (' +
+    const subtitle = element('div', 'assets-subtitle', 'Total Transformers (' +
       metrics.shortSubDivision.replace(' ', '-') + ')');
-    subtitle.style.color = '#3ad0ff';
-    subtitle.style.fontSize = '20px';
-    subtitle.style.margin = '4px 0';
 
     const capacity = element('div', 'm',
       Yitran.config.formatNumber(metrics.totalKva) + ' kVA Registered Capacity');
-    const curveTitle = element('div', 'm', 'DCU Installation Curve');
-    curveTitle.style.marginTop = '8px';
+    const curveTitle = element('div', 'm assets-curve-title', 'DCU Installation Curve');
 
     const contents = [
       element('div', 'big', metrics.total),
@@ -141,11 +137,11 @@
       contents.push(
         curveTitle,
         renderCurve(metrics),
-        element('div', 'm', '+' + metrics.monthAdds + ' Installed in ' + metrics.monthLabel)
+        element('div', 'm assets-month-addition',
+          '+' + metrics.monthAdds + ' Installed in ' + metrics.monthLabel)
       );
     } else {
-      const noDateMessage = element('div', 'm', 'No date data');
-      noDateMessage.style.marginTop = '12px';
+      const noDateMessage = element('div', 'm assets-empty', 'No date data');
       contents.push(noDateMessage);
     }
     body.replaceChildren.apply(body, contents);

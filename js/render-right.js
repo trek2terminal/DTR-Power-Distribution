@@ -133,7 +133,7 @@
       const percent = shares[group.key];
       const card = element('div', 'st st-' + group.key.toLowerCase());
       card.style.borderColor = color + '99';
-      card.style.backgroundColor = color + '14';
+      card.style.backgroundColor = color + '1a';
 
       const details = element('div', 'st-copy');
       const title = element('div', 't st-title');
@@ -190,7 +190,7 @@
       const column = element('div', 'cb-column');
       column.appendChild(element('b', '', entry[1]));
       const bar = element('i', 'cb-bar');
-      bar.style.height = entry[1] / metrics.capacityMaxCount * 14 + 'rem';
+      bar.style.height = entry[1] / metrics.capacityMaxCount * 100 + '%';
       column.append(bar, element('span', 'cb-label', entry[0]));
       bars.appendChild(column);
     });

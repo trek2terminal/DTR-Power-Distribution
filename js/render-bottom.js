@@ -2,6 +2,8 @@
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
   const svgNamespace = 'http://www.w3.org/2000/svg';
+  let footprintObserver = null;
+  let footprintResizeHandler = null;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -70,8 +72,10 @@
       const label = element('div', 'spectrum-item');
       label.style.gridColumn = gridColumns[group.key];
       label.style.textAlign = { I: 'left', N: 'center', D: 'right' }[group.key];
+      const percent = element('strong', 'spectrum-percent', formatPercent(shares[group.key]));
+      percent.style.color = colors[group.key];
       label.append(
-        element('strong', 'spectrum-percent', formatPercent(shares[group.key])),
+        percent,
         element('span', 'spectrum-caption',
           group.label.toLowerCase().replace(/^./, function (letter) { return letter.toUpperCase(); }))
       );
@@ -81,7 +85,7 @@
     body.replaceChildren(spectrum, legend);
   }
 
-  function mapRecords(records) {
+  function mapRecords(records, aspectRatio) {
     const valid = records.filter(function (record) {
       return Number.isFinite(record.lat) && Number.isFinite(record.lon) &&
         record.lat >= -90 && record.lat <= 90 &&
@@ -89,6 +93,15 @@
     });
     if (!valid.length) return [];
 
+    const ratio = Number.isFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : 2;
+    const visibleWidth = Math.min(400, 200 * ratio);
+    const visibleHeight = Math.min(200, 400 / ratio);
+    const cropX = (400 - visibleWidth) / 2;
+    const cropY = (200 - visibleHeight) / 2;
+    const paddingX = visibleWidth * .08;
+    const paddingY = visibleHeight * .08;
+    const availableWidth = visibleWidth - paddingX * 2;
+    const availableHeight = visibleHeight - paddingY * 2;
     const meanLatitude = valid.reduce(function (sum, record) {
       return sum + record.lat;
     }, 0) / valid.length;
@@ -102,10 +115,6 @@
     const maxNorth = Math.max.apply(null, projected.map(function (point) { return point.north; }));
     const rangeEast = maxEast - minEast;
     const rangeNorth = maxNorth - minNorth;
-    const padX = 42;
-    const padY = 9.6;
-    const availableWidth = 700 - padX * 2;
-    const availableHeight = 160 - padY * 2;
     const scale = Math.min(
       rangeEast ? availableWidth / rangeEast : Infinity,
       rangeNorth ? availableHeight / rangeNorth : Infinity
@@ -113,8 +122,8 @@
     const mapScale = Number.isFinite(scale) ? scale : 1;
     const drawnWidth = rangeEast * mapScale;
     const drawnHeight = rangeNorth * mapScale;
-    const offsetX = padX + (availableWidth - drawnWidth) / 2;
-    const offsetY = padY + (availableHeight - drawnHeight) / 2;
+    const offsetX = cropX + paddingX + (availableWidth - drawnWidth) / 2;
+    const offsetY = cropY + paddingY + (availableHeight - drawnHeight) / 2;
 
     return projected.map(function (point) {
       return {
@@ -126,94 +135,160 @@
     });
   }
 
-  function nearestRoads(points) {
+  function mainRoads(points) {
+    if (points.length < 2) return [];
+    const centroid = points.reduce(function (center, point) {
+      center.x += point.x;
+      center.y += point.y;
+      return center;
+    }, { x: 0, y: 0 });
+    centroid.x /= points.length;
+    centroid.y /= points.length;
+    const sorted = points.slice().sort(function (first, second) {
+      return Math.atan2(first.y - centroid.y, first.x - centroid.x) -
+        Math.atan2(second.y - centroid.y, second.x - centroid.x);
+    });
+    const roadCount = Math.min(10, Math.max(6, Math.round(sorted.length / 25) + 4));
     const roads = [];
-    const linkedPairs = {};
-    const sampleLimit = 36;
-    const stride = Math.max(1, Math.ceil(points.length / sampleLimit));
-    const maximumDistance = 48 * 48;
+    const seenPairs = Object.create(null);
+    for (let index = 0; index < roadCount; index++) {
+      const startIndex = Math.floor(index * sorted.length / roadCount);
+      const offset = .32 + index % 4 * .065;
+      const endIndex = (startIndex + Math.max(1, Math.floor(sorted.length * offset))) % sorted.length;
+      if (startIndex === endIndex) continue;
+      const pairKey = Math.min(startIndex, endIndex) + ':' + Math.max(startIndex, endIndex);
+      if (seenPairs[pairKey]) continue;
+      seenPairs[pairKey] = true;
 
-    for (let index = 0; index < points.length; index += stride) {
-      const point = points[index];
-      let nearestIndex = -1;
-      let nearestDistance = maximumDistance;
-      points.forEach(function (candidate, candidateIndex) {
-        if (candidateIndex === index) return;
-        const dx = candidate.x - point.x;
-        const dy = candidate.y - point.y;
-        const distance = dx * dx + dy * dy;
-        if (distance < nearestDistance) {
-          nearestDistance = distance;
-          nearestIndex = candidateIndex;
-        }
-      });
-      if (nearestIndex < 0) continue;
-
-      const pairKey = Math.min(index, nearestIndex) + ':' + Math.max(index, nearestIndex);
-      if (linkedPairs[pairKey]) continue;
-      linkedPairs[pairKey] = true;
-      const nearest = points[nearestIndex];
-      const dx = nearest.x - point.x;
-      const dy = nearest.y - point.y;
-      const distance = Math.sqrt(nearestDistance);
-      const curve = (index % 2 ? 1 : -1) * Math.min(7, distance * .12);
-      const controlX = distance ? (point.x + nearest.x) / 2 - dy / distance * curve :
-        (point.x + nearest.x) / 2;
-      const controlY = distance ? (point.y + nearest.y) / 2 + dx / distance * curve :
-        (point.y + nearest.y) / 2;
-      roads.push('M' + point.x.toFixed(1) + ' ' + point.y.toFixed(1) +
-        ' Q' + controlX.toFixed(1) + ' ' + controlY.toFixed(1) +
-        ' ' + nearest.x.toFixed(1) + ' ' + nearest.y.toFixed(1));
+      const start = sorted[startIndex];
+      const end = sorted[endIndex];
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance < .1) continue;
+      const curve = (index % 2 ? 1 : -1) * Math.min(70, Math.max(24, distance * .75));
+      const perpendicularX = -dy / distance;
+      const perpendicularY = dx / distance;
+      const control1X = start.x + dx / 3 + perpendicularX * curve;
+      const control1Y = start.y + dy / 3 + perpendicularY * curve;
+      const control2X = end.x - dx / 3 + perpendicularX * curve;
+      const control2Y = end.y - dy / 3 + perpendicularY * curve;
+      const extend = function (point, direction) {
+        return {
+          x: Math.max(0, Math.min(400, point.x + direction.x * 320)),
+          y: Math.max(0, Math.min(200, point.y + direction.y * 320))
+        };
+      };
+      const roadStart = extend(start, { x: -dx / distance, y: -dy / distance });
+      const roadEnd = extend(end, { x: dx / distance, y: dy / distance });
+      roads.push('M' + roadStart.x.toFixed(1) + ' ' + roadStart.y.toFixed(1) +
+        ' L' + start.x.toFixed(1) + ' ' + start.y.toFixed(1) +
+        ' C' + control1X.toFixed(1) + ' ' + control1Y.toFixed(1) + ' ' +
+        control2X.toFixed(1) + ' ' + control2Y.toFixed(1) + ' ' +
+        end.x.toFixed(1) + ' ' + end.y.toFixed(1) +
+        ' L' + roadEnd.x.toFixed(1) + ' ' + roadEnd.y.toFixed(1));
     }
     return roads;
   }
 
-  function addMapTexture(svg) {
-    const texture = svgElement('g', {
-      fill: 'none',
-      stroke: '#3ad0ff',
-      'stroke-opacity': '.055',
-      'stroke-width': '.6',
-      'aria-hidden': 'true'
+  function addMapDefinitions(svg) {
+    const definitions = svgElement('defs');
+    [
+      { id: 'map-grid-a', size: '24', angle: '18' },
+      { id: 'map-grid-b', size: '36', angle: '-24' }
+    ].forEach(function (grid) {
+      const pattern = svgElement('pattern', {
+        id: grid.id,
+        width: grid.size,
+        height: grid.size,
+        patternUnits: 'userSpaceOnUse',
+        patternTransform: 'rotate(' + grid.angle + ')'
+      });
+      pattern.appendChild(svgElement('path', {
+        d: 'M' + grid.size + ' 0 H0 V' + grid.size,
+        fill: 'none',
+        stroke: '#1c4f73',
+        'stroke-opacity': '.45',
+        'stroke-width': '.8'
+      }));
+      definitions.appendChild(pattern);
     });
-    for (let x = 0; x <= 700; x += 35) {
-      texture.appendChild(svgElement('path', { d: 'M' + x + ' 0 V160' }));
-    }
-    for (let y = 0; y <= 160; y += 20) {
-      texture.appendChild(svgElement('path', { d: 'M0 ' + y + ' H700' }));
-    }
-    svg.appendChild(texture);
+
+    [
+      { id: 'map-glow', deviation: '1.6' },
+      { id: 'map-heat-glow', deviation: '6' }
+    ].forEach(function (glow) {
+      const filter = svgElement('filter', {
+        id: glow.id,
+        x: '-35%',
+        y: '-35%',
+        width: '170%',
+        height: '170%'
+      });
+      filter.appendChild(svgElement('feGaussianBlur', {
+        stdDeviation: glow.deviation,
+        result: 'blur'
+      }));
+      const merge = svgElement('feMerge');
+      merge.append(
+        svgElement('feMergeNode', { in: 'blur' }),
+        svgElement('feMergeNode', { in: 'SourceGraphic' })
+      );
+      filter.appendChild(merge);
+      definitions.appendChild(filter);
+    });
+    svg.appendChild(definitions);
+    svg.append(
+      svgElement('rect', { width: '400', height: '200', fill: '#061a2e' }),
+      svgElement('rect', { width: '400', height: '200', fill: 'url(#map-grid-a)' }),
+      svgElement('rect', {
+        width: '400',
+        height: '200',
+        fill: 'url(#map-grid-b)',
+        opacity: '.55'
+      }),
+      svgElement('path', {
+        d: 'M-20 137 C42 103 83 92 137 108 S229 151 294 110 S365 60 422 76 L422 99 C363 83 337 131 293 147 S220 171 139 130 S51 126 -20 163 Z',
+        fill: '#0b3b4a',
+        'fill-opacity': '.4'
+      }),
+      svgElement('path', {
+        d: 'M244 20 C278 5 331 13 365 34 C386 48 382 72 355 78 C328 84 306 68 281 79 C255 89 226 70 223 51 C220 36 228 27 244 20 Z',
+        fill: '#0a3a2e',
+        'fill-opacity': '.4'
+      })
+    );
   }
 
-  function addMapLegend(svg, colors) {
+  function addMapLegend(svg, colors, top) {
     const legend = svgElement('g', { 'aria-label': 'Map status legend' });
     legend.appendChild(svgElement('rect', {
-      x: '488',
-      y: '5',
-      width: '206',
-      height: '20',
+      x: '218',
+      y: top,
+      width: '174',
+      height: '21',
       rx: '2',
       fill: '#04101c',
       'fill-opacity': '.82',
-      stroke: '#1b6a94',
+      stroke: '#1c4f73',
       'stroke-opacity': '.5',
       'stroke-width': '.6'
     }));
     [
-      { key: 'I', text: 'Installed', x: 497, width: 43 },
-      { key: 'N', text: 'Not installed', x: 548, width: 61 },
-      { key: 'D', text: 'Duplicate', x: 617, width: 48 }
+      { key: 'I', text: 'Installed', x: 225 },
+      { key: 'N', text: 'Not installed', x: 277 },
+      { key: 'D', text: 'Duplicate', x: 343 }
     ].forEach(function (item) {
       legend.append(
         svgElement('circle', {
           cx: item.x,
-          cy: '15',
-          r: '2.4',
+          cy: top + 10,
+          r: '2.6',
           fill: colors[item.key]
         }),
         svgElement('text', {
           x: item.x + 5,
-          y: '18',
+          y: top + 13,
           fill: '#c7e3f5',
           'font-size': '8'
         }, item.text)
@@ -222,17 +297,38 @@
     svg.appendChild(legend);
   }
 
+  function addMapHeat(svg, points, colors) {
+    const heat = svgElement('g', {
+      filter: 'url(#map-heat-glow)',
+      opacity: '.35',
+      'aria-hidden': 'true'
+    });
+    points.forEach(function (point) {
+      heat.appendChild(svgElement('circle', {
+        cx: point.x.toFixed(1),
+        cy: point.y.toFixed(1),
+        r: '14',
+        fill: colors[point.status],
+        'fill-opacity': '.18'
+      }));
+    });
+    svg.appendChild(heat);
+  }
+
   function addMapPoints(svg, points, colors) {
     const statusLabels = { I: 'Installed', N: 'Not installed', D: 'Duplicate' };
-    points.forEach(function (point) {
-      const isAnomaly = point.status !== 'I';
+    const statusOrder = { I: 0, N: 1, D: 2 };
+    points.slice().sort(function (first, second) {
+      return statusOrder[first.status] - statusOrder[second.status];
+    }).forEach(function (point) {
+      const isAnomaly = point.status === 'N' || point.status === 'D';
       if (isAnomaly) {
         svg.appendChild(svgElement('circle', {
           cx: point.x.toFixed(1),
           cy: point.y.toFixed(1),
-          r: '5.4',
+          r: '6',
           fill: colors[point.status],
-          'fill-opacity': '.28',
+          'fill-opacity': '.38',
           filter: 'url(#map-glow)'
         }));
       }
@@ -251,59 +347,82 @@
     });
   }
 
+  function drawMapData(svg, metrics, aspectRatio) {
+    const existing = svg.querySelector('.map-data');
+    if (existing) existing.remove();
+    const data = svgElement('g', { class: 'map-data' });
+    const points = mapRecords(metrics.records, aspectRatio);
+    if (!points.length) {
+      data.appendChild(svgElement('text', {
+        class: 'map-empty',
+        x: '200',
+        y: '105',
+        'text-anchor': 'middle',
+        fill: '#8db4cf',
+        'font-size': '14',
+        role: 'status'
+      }, 'No GPS data'));
+      svg.appendChild(data);
+      return;
+    }
+
+    addMapHeat(data, points, Yitran.config.colors);
+    mainRoads(points).forEach(function (road) {
+      data.appendChild(svgElement('path', {
+        d: road,
+        fill: 'none',
+        stroke: '#65a9c2',
+        'stroke-opacity': '.55',
+        'stroke-width': '1.2'
+      }));
+    });
+    addMapPoints(data, points, Yitran.config.colors);
+    const visibleHeight = Math.min(200, 400 / aspectRatio);
+    const cropY = (200 - visibleHeight) / 2;
+    addMapLegend(data, Yitran.config.colors, cropY + 6);
+    svg.appendChild(data);
+  }
+
   function renderFootprint(metrics) {
-    const colors = Yitran.config.colors;
+    const body = document.getElementById('footprint-body');
+    if (footprintObserver) footprintObserver.disconnect();
+    if (footprintResizeHandler) root.removeEventListener('resize', footprintResizeHandler);
+    footprintObserver = null;
+    footprintResizeHandler = null;
     document.getElementById('footprint-subdivision').textContent =
       metrics.shortSubDivision.replace(' ', '-');
 
     const svg = svgElement('svg', {
-      viewBox: '0 0 700 160',
+      viewBox: '0 0 400 200',
       width: '100%',
+      height: '100%',
+      preserveAspectRatio: 'xMidYMid slice',
       role: 'img',
       'aria-label': 'Geographical footprint of subdivision DT records'
     });
     svg.style.display = 'block';
-    const definitions = svgElement('defs');
-    const filter = svgElement('filter', {
-      id: 'map-glow',
-      x: '-100%',
-      y: '-100%',
-      width: '300%',
-      height: '300%'
-    });
-    filter.appendChild(svgElement('feGaussianBlur', { stdDeviation: '1.6', result: 'blur' }));
-    const merge = svgElement('feMerge');
-    merge.append(
-      svgElement('feMergeNode', { in: 'blur' }),
-      svgElement('feMergeNode', { in: 'SourceGraphic' })
-    );
-    filter.appendChild(merge);
-    definitions.appendChild(filter);
-    svg.appendChild(definitions);
-    svg.appendChild(svgElement('rect', { width: '700', height: '160', fill: '#06223a' }));
-    addMapTexture(svg);
+    addMapDefinitions(svg);
+    body.replaceChildren(svg);
 
-    const points = mapRecords(metrics.records);
-    if (!points.length) {
-      const noGpsMessage = element('div', 'm', 'No GPS data');
-      noGpsMessage.style.padding = '28px 8px';
-      noGpsMessage.style.textAlign = 'center';
-      noGpsMessage.setAttribute('role', 'status');
-      document.getElementById('footprint-body').replaceChildren(noGpsMessage);
-      return;
+    const redraw = function () {
+      const bounds = body.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      drawMapData(svg, metrics, bounds.width / bounds.height);
+    };
+    if (metrics.records.some(function (record) {
+      return Number.isFinite(record.lat) && Number.isFinite(record.lon) &&
+        record.lat >= -90 && record.lat <= 90 &&
+        record.lon >= -180 && record.lon <= 180;
+    })) {
+      if (root.ResizeObserver) {
+        footprintObserver = new root.ResizeObserver(redraw);
+        footprintObserver.observe(body);
+      } else {
+        footprintResizeHandler = redraw;
+        root.addEventListener('resize', footprintResizeHandler);
+      }
     }
-    nearestRoads(points).forEach(function (road) {
-      svg.appendChild(svgElement('path', {
-        d: road,
-        fill: 'none',
-        stroke: '#3ad0ff',
-        'stroke-opacity': '.24',
-        'stroke-width': '.8'
-      }));
-    });
-    addMapPoints(svg, points, colors);
-    addMapLegend(svg, colors);
-    document.getElementById('footprint-body').replaceChildren(svg);
+    redraw();
   }
 
   function renderBottom(metrics) {
