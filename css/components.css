@@ -191,7 +191,9 @@
   opacity:.7;
   transition:background var(--d-fast) var(--ease-out);
 }
-.card:hover::after{background:radial-gradient(18rem circle at var(--mx,50%) var(--my,50%),var(--card-spotlight),transparent 72%)}
+.card:hover{
+  background-image:radial-gradient(18rem at var(--mx,50%) var(--my,50%),var(--card-spotlight),transparent);
+}
 .card>*{position:relative;z-index:1}
 .card-live{
   border-color:transparent;

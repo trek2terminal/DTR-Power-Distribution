@@ -97,16 +97,21 @@
     svg.appendChild(definitions);
 
     const area = svgElement('path');
+    area.setAttribute('class', 'assets-curve-area');
     area.setAttribute('d', line + ' L' + last.x.toFixed(1) + ' 50 L' +
       first.x.toFixed(1) + ' 50 Z');
     area.setAttribute('fill', 'url(#curve-fill)');
     svg.appendChild(area);
 
     const curve = svgElement('path');
+    curve.setAttribute('class', 'assets-curve-line');
     curve.setAttribute('d', line);
     curve.setAttribute('fill', 'none');
     curve.setAttribute('stroke', '#3ad0ff');
     curve.setAttribute('stroke-width', '2');
+    curve.setAttribute('pathLength', '1');
+    curve.setAttribute('stroke-dasharray', '1');
+    curve.setAttribute('stroke-dashoffset', '1');
     curve.setAttribute('vector-effect', 'non-scaling-stroke');
     curve.setAttribute('filter', 'url(#curve-glow)');
     svg.appendChild(curve);
@@ -135,8 +140,10 @@
       }));
     const curveTitle = element('div', 'm assets-curve-title', labels().assets.curveTitle);
 
+    const total = element('div', 'big', metrics.total);
+    total.setAttribute('data-count', metrics.total);
     const contents = [
-      element('div', 'big', metrics.total),
+      total,
       subtitle,
       capacity
     ];
@@ -168,10 +175,19 @@
 
     metrics.reasons.forEach(function (entry) {
       const row = element('div', 'r');
+      row.setAttribute('data-reason', entry[0]);
+      row.setAttribute('data-count', entry[1]);
       row.append(element('span', '', entry[0] + ':'), element('b', '', entry[1]));
-      const bar = element('div', 'bar');
-      const fill = element('i');
-      fill.style.width = entry[1] / metrics.notInstalled * 100 + '%';
+      const bar = element('div', 'bar reason-bar');
+      bar.setAttribute('data-reason', entry[0]);
+      bar.setAttribute('data-count', entry[1]);
+      bar.setAttribute('data-motion-tooltip',
+        entry[0] + ' • ' + entry[1] + ' (' +
+        (metrics.notInstalled ? (entry[1] / metrics.notInstalled * 100).toFixed(1) : '0.0') + '%)');
+      const fill = element('i', 'reason-fill');
+      const ratio = metrics.notInstalled ? entry[1] / metrics.notInstalled : 0;
+      fill.style.setProperty('--fill-scale', ratio);
+      fill.style.transform = 'scaleX(' + ratio + ')';
       bar.appendChild(fill);
       body.append(row, bar);
     });

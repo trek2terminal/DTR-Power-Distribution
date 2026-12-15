@@ -88,6 +88,7 @@
       return {
         start: start,
         end: end,
+        index: index,
         isBack: Math.sin((start + end) / 2 * Math.PI / 180) < 0,
         capStart: index === 0,
         capEnd: index === boundaries.length - 2
@@ -225,6 +226,9 @@
     svg.appendChild(svgElement('path', {
       class: className,
       d: ellipseArc(startAngle, endAngle, 150, 36, centerX, sphereCenterY),
+      pathLength: '1',
+      'stroke-dasharray': '1',
+      'stroke-dashoffset': '0',
       fill: 'none',
       stroke: '#55dfff',
       'stroke-opacity': '.62',
@@ -246,8 +250,10 @@
       ' L' + coordinate(pointAt(start, innerRx, innerRy, centerX, shiftedY)) +
       arcCommands(start, end, innerRx, innerRy, 1, centerX, shiftedY) + ' Z';
 
-    [outerSide, innerSide].forEach(function (path) {
+    [outerSide, innerSide].forEach(function (path, index) {
       layer.appendChild(svgElement('path', {
+        class: 'hero-band-side',
+        'data-side': index === 0 ? 'outer' : 'inner',
         d: path,
         fill: color,
         'fill-opacity': '.34',
@@ -257,14 +263,17 @@
       }));
     });
 
-    if (fragment.capStart) addEndCap(layer, start, color);
-    if (fragment.capEnd) addEndCap(layer, end, color);
+    if (fragment.capStart) addEndCap(layer, start, color, 'start');
+    if (fragment.capEnd) addEndCap(layer, end, color, 'end');
   }
 
-  function addEndCap(layer, angle, color) {
+  function addEndCap(layer, angle, color, capType) {
     const outer = pointAt(angle, outerRx, outerRy);
     const inner = pointAt(angle, innerRx, innerRy);
     layer.appendChild(svgElement('path', {
+      class: 'hero-band-cap',
+      'data-cap-type': capType,
+      'data-angle': angle,
       d: 'M' + coordinate(outer) +
         ' L' + coordinate({ x: outer.x, y: outer.y + extrusionY }) +
         ' L' + coordinate({ x: inner.x, y: inner.y + extrusionY }) +
@@ -279,7 +288,13 @@
 
   function addBandFragment(svg, group, fragment) {
     const band = svgElement('g', {
-      class: 'hero-band hero-band-' + group.key.toLowerCase(),
+      class: 'hero-band hero-band-fragment hero-band-' + group.key.toLowerCase(),
+      'data-status-key': group.key,
+      'data-fragment-index': fragment.index,
+      'data-start': fragment.start,
+      'data-end': fragment.end,
+      'data-cap-start': fragment.capStart,
+      'data-cap-end': fragment.capEnd,
       color: group.color,
       'aria-label': Yitran.config.formatLabel(
         labels().hero.statusBandAccessibleName,
@@ -289,6 +304,7 @@
     const path = ringSegmentPath(fragment.start, fragment.end);
     const bottom = svgElement('g', { transform: 'translate(0 ' + extrusionY + ')' });
     bottom.appendChild(svgElement('path', {
+      class: 'hero-band-bottom',
       d: path,
       fill: '#020a13',
       'fill-opacity': '.45',
@@ -307,6 +323,7 @@
       filter: 'url(#hero-glow)'
     }));
     band.appendChild(svgElement('path', {
+      class: 'hero-band-inner-edge',
       d: ellipseArc(fragment.end, fragment.start, innerRx, innerRy),
       fill: 'none',
       stroke: '#e5fbff',
@@ -360,10 +377,12 @@
         if (links[key]) return;
         links[key] = true;
         layer.appendChild(svgElement('line', {
+          class: 'hero-link',
           x1: nodes[first].x.toFixed(1),
           y1: nodes[first].y.toFixed(1),
           x2: nodes[second].x.toFixed(1),
           y2: nodes[second].y.toFixed(1),
+          pathLength: '1',
           stroke: group.color,
           'stroke-opacity': '.55',
           'stroke-width': '1'
@@ -408,15 +427,21 @@
     return Math.atan2(centerRy * Math.cos(radians), -centerRx * Math.sin(radians)) * 180 / Math.PI;
   }
 
-  function addNodes(layer, group, nodes, random) {
+  function addNodes(layer, group, nodes, random, pulseState) {
+    const pulseDuration = Number.parseFloat(
+      root.getComputedStyle(root.document.documentElement).getPropertyValue('--d-node-pulse')
+    );
+    if (!Number.isFinite(pulseDuration)) throw new Error('Invalid motion token: --d-node-pulse');
     nodes.forEach(function (node, index) {
-      const delay = (random() * 2.5).toFixed(2) + 's';
+      const delay = (random() * pulseDuration).toFixed(2) + 's';
       const icon = iconKind(group, index);
       if (icon) addNodeIcon(layer, group, node, icon);
 
       if (index % 4 === 0) {
+        const ringPulse = pulseState.remaining > 0;
+        if (ringPulse) pulseState.remaining--;
         layer.appendChild(svgElement('circle', {
-          class: 'hero-node-ring',
+          class: 'hero-node-ring' + (ringPulse ? ' hero-node-pulse' : ''),
           cx: node.x.toFixed(1),
           cy: node.y.toFixed(1),
           r: '8',
@@ -426,9 +451,11 @@
           style: 'animation-delay:' + delay
         }));
       }
+      const pulseNode = pulseState.remaining > 0;
+      if (pulseNode) pulseState.remaining--;
       layer.append(
         svgElement('circle', {
-          class: 'hero-node',
+          class: 'hero-node' + (pulseNode ? ' hero-node-pulse' : ''),
           cx: node.x.toFixed(1),
           cy: node.y.toFixed(1),
           r: '5',
@@ -461,7 +488,7 @@
     layer.appendChild(arrow);
   }
 
-  function addFlowArrows(layer, group, reducedMotion) {
+  function addFlowArrows(layer, group) {
     const span = group.end - group.start;
     if (group.key === 'I') {
       [0.2, 0.39, 0.57].forEach(function (fraction) {
@@ -470,14 +497,13 @@
     } else if (group.key === 'N') {
       addArrowAt(layer, group, group.end - 7, 15);
     }
-    if (reducedMotion || (group.key !== 'I' && group.key !== 'N')) return;
+    if (group.key !== 'I' && group.key !== 'N') return;
 
     const arrowCount = group.key === 'I' ? 3 : 1;
     const start = group.start + 4;
     const end = group.end - 4;
     const path = ellipseArc(start, end, centerRx, centerRy);
     for (let index = 0; index < arrowCount; index++) {
-      const duration = 9 + index * .8;
       const arrow = svgElement('path', {
         class: 'hero-flow',
         d: 'M-10 0 L0 0',
@@ -487,8 +513,8 @@
       });
       arrow.appendChild(svgElement('animateMotion', {
         path: path,
-        dur: duration + 's',
-        begin: '-' + (duration * index / arrowCount).toFixed(2) + 's',
+        'data-arrow-index': index,
+        'data-arrow-count': arrowCount,
         repeatCount: 'indefinite',
         rotate: 'auto'
       }));
@@ -525,24 +551,26 @@
     layer.appendChild(warning);
   }
 
-  function addNetwork(svg, group, reducedMotion) {
+  function addNetwork(svg, group, pulseState) {
     const seed = 0x6d2b79f5 ^ group.key.charCodeAt(0);
     const random = mulberry32(seed);
     const nodes = makeNodes(group, random);
     const network = svgElement('g', {
       class: 'hero-network hero-band hero-band-' + group.key.toLowerCase(),
+      'data-status-key': group.key,
       color: group.color,
       'aria-hidden': 'true'
     });
     addNodeLinks(network, group, nodes);
-    addNodes(network, group, nodes, random);
-    addFlowArrows(network, group, reducedMotion);
+    addNodes(network, group, nodes, random, pulseState);
+    addFlowArrows(network, group);
     if (group.key === 'D') addWarning(network, group);
     svg.appendChild(network);
   }
 
   function addSphere(svg, metrics) {
-    svg.appendChild(svgElement('circle', {
+    const sphere = svgElement('g', { class: 'hero-sphere' });
+    sphere.appendChild(svgElement('circle', {
       cx: centerX,
       cy: sphereCenterY,
       r: '126',
@@ -551,7 +579,7 @@
       'stroke-opacity': '.3',
       'stroke-width': '1.2'
     }));
-    svg.appendChild(svgElement('circle', {
+    sphere.appendChild(svgElement('circle', {
       cx: centerX,
       cy: sphereCenterY,
       r: '118',
@@ -560,7 +588,8 @@
       'stroke-width': '2',
       filter: 'url(#hero-glow)'
     }));
-    svg.appendChild(svgElement('path', {
+    sphere.appendChild(svgElement('path', {
+      class: 'hero-sphere-highlight',
       d: 'M318 194 C333 145 368 120 411 119',
       fill: 'none',
       stroke: '#e9fcff',
@@ -587,10 +616,9 @@
         fill: 'none'
       })
     );
-    svg.appendChild(transformer);
+    sphere.appendChild(transformer);
 
-    svg.append(
-      svgElement('text', {
+    const count = svgElement('text', {
         class: 'hero-center-count',
         x: centerX,
         y: '262',
@@ -599,7 +627,28 @@
         'font-size': '92',
         'font-weight': '700',
         filter: 'url(#hero-soft-glow)'
-      }, metrics.total),
+      });
+    count.appendChild(svgElement('tspan', {
+      class: 'hero-center-count-value',
+      'data-count': metrics.total
+    }, metrics.total));
+    const capacity = svgElement('text', {
+        class: 'hero-center-kva',
+        x: centerX,
+        y: '320',
+        'text-anchor': 'middle',
+        fill: '#c8e8f7',
+        'font-size': '19'
+      });
+    capacity.append(
+      svgElement('tspan', {
+        class: 'hero-center-kva-value',
+        'data-count': metrics.totalKva
+      }, Yitran.config.formatNumber(metrics.totalKva)),
+      svgElement('tspan', {}, ' ' + labels().common.kva)
+    );
+    sphere.append(
+      count,
       svgElement('text', {
         class: 'hero-center-title',
         x: centerX,
@@ -610,14 +659,7 @@
         'font-weight': '700',
         'letter-spacing': '1'
       }, labels().hero.totalDts),
-      svgElement('text', {
-        class: 'hero-center-kva',
-        x: centerX,
-        y: '320',
-        'text-anchor': 'middle',
-        fill: '#c8e8f7',
-        'font-size': '19'
-      }, Yitran.config.formatNumber(metrics.totalKva) + ' ' + labels().common.kva),
+      capacity,
       svgElement('text', {
         class: 'hero-center-capacity',
         x: centerX,
@@ -627,6 +669,7 @@
         'font-size': '12'
       }, labels().hero.totalCapacity)
     );
+    svg.appendChild(sphere);
   }
 
   function calloutAnchor(group) {
@@ -652,7 +695,25 @@
     const x = isInstalled ? 18 : 782;
     const titleY = isDuplicate ? 461 : 99;
     const alignment = isInstalled ? 'start' : 'end';
-    const title = group.count + ' ' + group.label;
+    const title = svgElement('text', {
+      class: 'hero-callout-title hero-callout-' + group.key.toLowerCase(),
+      'data-status-key': group.key,
+      x: x,
+      y: titleY,
+      'text-anchor': alignment,
+      fill: group.color,
+      'font-size': '24',
+      'font-weight': '700',
+      filter: 'url(#hero-soft-glow)'
+    });
+    title.append(
+      svgElement('tspan', {
+        class: 'hero-callout-count',
+        'data-status-key': group.key,
+        'data-count': group.count
+      }, group.count),
+      svgElement('tspan', { class: 'hero-callout-label' }, ' ' + group.label)
+    );
     const detailTemplate = isInstalled
       ? labels().hero.activeDetail
       : isDuplicate ? labels().hero.duplicateDetail : labels().hero.pendingDetail;
@@ -663,7 +724,9 @@
 
     svg.appendChild(svgElement('path', {
       class: 'hero-leader hero-leader-' + group.key.toLowerCase(),
+      'data-status-key': group.key,
       d: leaderPath(group, anchor),
+      pathLength: '1',
       fill: 'none',
       stroke: group.color,
       'stroke-opacity': '.82',
@@ -671,6 +734,8 @@
       filter: 'url(#hero-soft-glow)'
     }));
     svg.appendChild(svgElement('circle', {
+      class: 'hero-leader-dot',
+      'data-status-key': group.key,
       cx: anchor.x.toFixed(1),
       cy: anchor.y.toFixed(1),
       r: '4',
@@ -680,18 +745,10 @@
       filter: 'url(#hero-glow)'
     }));
     svg.append(
-      svgElement('text', {
-        class: 'hero-callout-title hero-callout-' + group.key.toLowerCase(),
-        x: x,
-        y: titleY,
-        'text-anchor': alignment,
-        fill: group.color,
-        'font-size': '24',
-        'font-weight': '700',
-        filter: 'url(#hero-soft-glow)'
-      }, title),
+      title,
       svgElement('text', {
         class: 'hero-callout-detail',
+        'data-status-key': group.key,
         x: x,
         y: titleY + 19,
         'text-anchor': alignment,
@@ -737,8 +794,6 @@
       angle = group.end + gap;
     });
 
-    const reducedMotion = root.matchMedia &&
-      root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const svg = svgElement('svg', {
       viewBox: '0 0 800 520',
       width: '100%',
@@ -766,8 +821,9 @@
       });
     });
     addOrbit(svg, 0, 180, 'hero-orbit hero-orbit-front');
+    const pulseState = { remaining: 40 };
     activeGroups.forEach(function (group) {
-      addNetwork(svg, group, reducedMotion);
+      addNetwork(svg, group, pulseState);
     });
     activeGroups.forEach(function (group) {
       addCallout(svg, group);

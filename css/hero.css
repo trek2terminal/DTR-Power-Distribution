@@ -29,9 +29,6 @@
 .hero-band:hover{
   filter:drop-shadow(0 0 7px currentColor) drop-shadow(0 0 16px currentColor);
 }
-.hero-node,.hero-node-ring{
-  animation:hero-node-pulse var(--d-node-pulse) var(--ease-in-out) infinite;
-}
 .hero-node-icon,.hero-warning,.hero-static-arrow,.hero-flow{
   pointer-events:none;
 }

@@ -73,6 +73,7 @@
       'stroke-width': '5'
     }));
     const arc = svgElement('circle', {
+      class: 'status-ring-arc',
       cx: '29',
       cy: '29',
       r: '22',
@@ -80,18 +81,23 @@
       stroke: color,
       'stroke-width': '5',
       'stroke-linecap': 'round',
-      'stroke-dasharray': (circumference * percent / 100) + ' ' + circumference,
+      'pathLength': '100',
+      'stroke-dasharray': '100',
+      'stroke-dashoffset': 100 - percent,
+      'data-percent': percent,
       transform: 'rotate(-90 29 29)'
     });
     arc.style.filter = 'drop-shadow(0 0 3px ' + color + ')';
     svg.append(
       arc,
       svgElement('text', {
+        class: 'status-ring-value',
         x: '29',
         y: '33',
         'text-anchor': 'middle',
         fill: '#fff',
-        'font-size': '12'
+        'font-size': '12',
+        'data-percent': percent
       }, formatPercent(percent))
     );
     return svg;
@@ -137,6 +143,7 @@
       const color = colors[group.key];
       const percent = shares[group.key];
       const card = element('div', 'card stat-card st ' + variants[group.key]);
+      card.setAttribute('data-status-key', group.key);
 
       const details = element('div', 'st-copy');
       const title = element('div', 't st-title');
@@ -145,12 +152,16 @@
         document.createTextNode(' ' + group.label + ':')
       );
       const count = element('b', 'st-count', group.count);
+      count.setAttribute('data-count', group.count);
+      count.setAttribute('data-status-key', group.key);
       details.append(title, count);
 
       if (group.key !== 'D') {
         const progress = element('div', 'st-progress');
-        const fill = element('span');
-        fill.style.width = metrics.total ? group.count / metrics.total * 100 + '%' : '0%';
+        const fill = element('span', 'st-progress-fill');
+        const ratio = metrics.total ? group.count / metrics.total : 0;
+        fill.style.setProperty('--fill-scale', ratio);
+        fill.style.transform = 'scaleX(' + ratio + ')';
         progress.appendChild(fill);
         details.appendChild(progress);
       }
@@ -186,10 +197,15 @@
       labels().capacity.totalMonitored,
       { capacity: Yitran.config.formatNumber(metrics.totalKva) }
     ));
-    const bars = element('div', 'cb');
+    const bars = element('div', 'cb chart-bars');
 
     metrics.capacity.forEach(function (entry) {
       const column = element('div', 'cb-column');
+      const percent = metrics.total ? entry[1] / metrics.total * 100 : 0;
+      column.setAttribute('data-count', entry[1]);
+      column.setAttribute('data-percent', percent);
+      column.setAttribute('data-motion-tooltip',
+        entry[0] + ' • ' + entry[1] + ' (' + percent.toFixed(1) + '%)');
       column.appendChild(element('b', '', entry[1]));
       const bar = element('i', 'cb-bar');
       bar.style.height = entry[1] / metrics.capacityMaxCount * 100 + '%';

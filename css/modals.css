@@ -135,7 +135,7 @@
 @keyframes modal-overlay-enter{from{opacity:0}to{opacity:1}}
 @keyframes modal-enter{from{opacity:0;transform:scale(.96) translateY(1.2rem)}to{opacity:1;transform:scale(1) translateY(0)}}
 @keyframes modal-overlay-exit{to{opacity:0}}
-@keyframes modal-exit{to{opacity:0;transform:scale(.96) translateY(1.2rem)}}
+@keyframes modal-exit{to{opacity:0;transform:scale(.98) translateY(1.2rem)}}
 
 @media(max-width:600px){
   .modal-overlay{padding:var(--s-2)}

@@ -2,6 +2,7 @@
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
   let records = [];
+  let currentMetrics = null;
 
   function setScreen(screen) {
     document.documentElement.dataset.screen = screen;
@@ -18,10 +19,15 @@
 
   function chooseSubdivision(subdivision) {
     const metrics = Yitran.aggregate.compute(records, subdivision);
-    renderAll(metrics);
-    document.getElementById('dashboard').hidden = false;
-    document.getElementById('landing').hidden = true;
-    setScreen('dashboard');
+    const previousMetrics = currentMetrics;
+    const mountDashboard = function () {
+      setScreen('dashboard');
+      renderAll(metrics);
+      document.getElementById('dashboard').hidden = false;
+      document.getElementById('landing').hidden = true;
+    };
+    currentMetrics = metrics;
+    Yitran.motion.transitionToDashboard(mountDashboard, previousMetrics, metrics);
   }
 
   function openSubdivisionPicker() {
@@ -31,8 +37,10 @@
   function handleFile(file) {
     Yitran.uiModals.showError('');
     Yitran.parser.parseFile(file).then(function (parsedRecords) {
-      records = parsedRecords;
-      openSubdivisionPicker();
+      return Yitran.uiModals.completeUpload().then(function () {
+        records = parsedRecords;
+        openSubdivisionPicker();
+      });
     }).catch(function (error) {
       Yitran.uiModals.showError(String(error.message || error));
     });

@@ -84,6 +84,20 @@
     spinner.setAttribute('aria-label', labels().modal.parsingReport);
     fileInfo.append(fileName, spinner);
 
+    const progress = makeElement('div', 'upload-progress');
+    progress.id = 'upload-progress';
+    progress.hidden = true;
+    progress.setAttribute('role', 'progressbar');
+    progress.setAttribute('aria-label', labels().modal.parsingReport);
+    progress.setAttribute('aria-valuemin', '0');
+    progress.setAttribute('aria-valuemax', '100');
+    const progressFill = makeElement('span', 'upload-progress-fill');
+    progress.appendChild(progressFill);
+    const success = makeElement('span', 'upload-success', '✓');
+    success.id = 'upload-success';
+    success.hidden = true;
+    success.setAttribute('aria-hidden', 'true');
+
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
     fileInput.id = 'fi';
@@ -95,7 +109,7 @@
     error.hidden = true;
     error.setAttribute('role', 'alert');
     error.setAttribute('aria-live', 'assertive');
-    body.append(dropZone, fileInfo, fileInput, error);
+    body.append(dropZone, fileInfo, progress, success, fileInput, error);
 
     const footer = makeElement('footer', 'modal-footer');
     footer.appendChild(makeElement('span', 'chip chip-green', labels().landing.browserOnly));
@@ -129,19 +143,24 @@
     if (!overlay || !dialog || overlay.classList.contains('is-closing')) return;
 
     overlay.classList.add('is-closing');
+    let closed = false;
+    let closeTimer = null;
     const finish = function (event) {
-      if (event.target !== dialog ||
-          event.animationName !== 'modal-exit' ||
-          overlay.querySelector('.modal') !== dialog ||
+      if (event && (event.target !== dialog || event.animationName !== 'modal-exit')) return;
+      if (closed || overlay.querySelector('.modal') !== dialog ||
           !overlay.classList.contains('is-closing')) return;
+      closed = true;
       dialog.removeEventListener('animationend', finish);
+      if (closeTimer !== null) root.clearTimeout(closeTimer);
       finishClose(overlay, afterClose, restoreFocus);
     };
     dialog.addEventListener('animationend', finish);
     if (root.getComputedStyle(dialog).animationName === 'none') {
-      dialog.removeEventListener('animationend', finish);
-      finishClose(overlay, afterClose, restoreFocus);
+      finish();
+      return;
     }
+    closeTimer = root.setTimeout(finish,
+      tokenDurationMilliseconds('--d-modal-exit') + tokenDurationMilliseconds('--d-fast'));
   }
 
   function openDialog(dialog) {
@@ -162,16 +181,55 @@
     const name = byId('file-name');
     const spinner = byId('parse-spinner');
     const dropZone = byId('dz');
+    const progress = byId('upload-progress');
+    const success = byId('upload-success');
+    const dialog = dropZone && dropZone.closest('.upload-modal');
     const prompt = dropZone && dropZone.querySelector('.dz-prompt');
     if (name) {
       name.textContent = fileName || '';
       name.hidden = !fileName;
     }
     if (spinner) spinner.hidden = !busy;
+    if (progress) progress.hidden = !busy;
+    if (progress) {
+      progress.setAttribute('aria-busy', busy ? 'true' : 'false');
+      progress.removeAttribute('aria-valuenow');
+    }
+    if (success) success.hidden = true;
+    if (dialog) dialog.classList.toggle('is-parsing', busy);
     if (dropZone) {
       dropZone.classList.toggle('is-loading', busy);
+      dropZone.classList.remove('is-success');
       if (prompt) prompt.textContent = busy ? labels().modal.parsing : labels().modal.filePrompt;
     }
+  }
+
+  function completeUpload() {
+    const dropZone = byId('dz');
+    if (!dropZone) return Promise.resolve();
+    const dialog = dropZone.closest('.upload-modal');
+    const progress = byId('upload-progress');
+    const success = byId('upload-success');
+    const spinner = byId('parse-spinner');
+    if (dialog) {
+      dialog.classList.remove('is-parsing');
+      dialog.classList.add('is-success');
+    }
+    dropZone.classList.remove('is-loading');
+    dropZone.classList.add('is-success');
+    if (spinner) spinner.hidden = true;
+    if (progress) progress.hidden = false;
+    if (progress) {
+      progress.setAttribute('aria-busy', 'false');
+      progress.setAttribute('aria-valuenow', '100');
+    }
+    if (success) success.hidden = false;
+    return new Promise(function (resolve) {
+      const delay = Yitran.motion && Yitran.motion.isMotionEnabled()
+        ? tokenDurationMilliseconds('--d-upload-success')
+        : 0;
+      root.setTimeout(resolve, delay);
+    });
   }
 
   function tokenDurationMilliseconds(name) {
@@ -386,6 +444,7 @@
   }
 
   Yitran.uiModals = {
+    completeUpload: completeUpload,
     init: init,
     showError: showError,
     showSubdivision: showSubdivision,

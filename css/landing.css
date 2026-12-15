@@ -118,7 +118,7 @@
   border-radius:inherit;
   background:var(--cyan);
   content:"";
-  animation:preview-shimmer 2.8s var(--ease-in-out) infinite;
+  animation:preview-shimmer var(--d-preview-loop) var(--ease-in-out) infinite;
 }
 .preview-chart{width:100%;height:5.2rem;overflow:visible}
 .preview-gridline{fill:none;stroke:var(--border);stroke-dasharray:2 4;stroke-width:1}

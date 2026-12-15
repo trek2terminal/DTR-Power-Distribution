@@ -68,6 +68,7 @@
     metrics.statusGroups.forEach(function (group) {
       if (!group.count) return;
       const segment = element('div', 'sp-segment');
+      segment.setAttribute('data-status-key', group.key);
       segment.style.flex = group.count + ' 1 0%';
       segment.style.backgroundColor = colors[group.key];
       segment.style.color = colors[group.key];
@@ -330,8 +331,14 @@
       return statusOrder[first.status] - statusOrder[second.status];
     }).forEach(function (point) {
       const isAnomaly = point.status === 'N' || point.status === 'D';
+      const pointGroup = svgElement('g', {
+        class: 'map-point',
+        'data-status-key': point.status,
+        'data-map-x': point.x.toFixed(1),
+        'data-map-y': point.y.toFixed(1)
+      });
       if (isAnomaly) {
-        svg.appendChild(svgElement('circle', {
+        pointGroup.appendChild(svgElement('circle', {
           cx: point.x.toFixed(1),
           cy: point.y.toFixed(1),
           r: '6',
@@ -341,6 +348,7 @@
         }));
       }
       const dot = svgElement('circle', {
+        class: 'map-point-dot',
         cx: point.x.toFixed(1),
         cy: point.y.toFixed(1),
         r: '2.6',
@@ -351,10 +359,22 @@
       const capacity = record.kva == null
         ? labels().common.notAvailable
         : record.kva + ' ' + labels().common.kva;
-      dot.appendChild(svgElement('title', {},
-        (record.name || labels().map.unnamedDtr) + labels().map.statusSeparator +
-          capacity + labels().map.statusSeparator + labels().statuses[point.status].map));
-      svg.appendChild(dot);
+      const tooltip = (record.name || labels().map.unnamedDtr) +
+        labels().map.statusSeparator + capacity +
+        labels().map.statusSeparator + labels().statuses[point.status].map;
+      pointGroup.setAttribute('data-motion-tooltip', tooltip);
+      pointGroup.append(
+        svgElement('circle', {
+          class: 'map-ping',
+          cx: point.x.toFixed(1),
+          cy: point.y.toFixed(1),
+          r: '4',
+          color: colors[point.status]
+        }),
+        dot,
+        svgElement('title', {}, tooltip)
+      );
+      svg.appendChild(pointGroup);
     });
   }
 
