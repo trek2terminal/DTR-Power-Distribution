@@ -3,16 +3,33 @@
   const Yitran = root.Yitran = root.Yitran || {};
   const colors = { I: '#2cff8a', N: '#ff4a4a', D: '#ffb02e' };
   const aliases = {
-    subdivision: ['subdivision'],
+    subdivision: ['subdivision', 'subdivisionname', 'subdivisioncode'],
     installationstatus: ['installationstatus'],
-    dtrname: ['dtrname'],
-    capacity: ['capacity'],
+    dtrname: ['dtrname', 'transformername', 'distributiontransformername'],
+    capacity: ['capacity', 'kva', 'ratedcapacity', 'transformercapacity'],
     reason: ['reason'],
-    remarks: ['remarks'],
-    dculatitude: ['dculatitude'],
-    dculongitude: ['dculongitude'],
-    installationdate: ['installationdate']
+    remarks: ['remarks', 'remark'],
+    dculatitude: ['dculatitude', 'latitude', 'lat'],
+    dculongitude: ['dculongitude', 'longitude', 'lon', 'lng'],
+    installationdate: [
+      'installationdatetime',
+      'installationdateandtime',
+      'installationdate',
+      'dateofinstallation'
+    ]
   };
+
+  function normaliseColumnName(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+
+  function normaliseSubdivision(value) {
+    return String(value || '').trim().replace(/\s+/g, ' ').toUpperCase();
+  }
+
+  function compareSubdivisions(first, second) {
+    return first.localeCompare(second, undefined, { numeric: true, sensitivity: 'base' });
+  }
 
   function shortenReason(reason) {
     const text = String(reason || '').replace(/ ?\(.*\)/, '');
@@ -33,6 +50,9 @@
     colors: colors,
     aliases: aliases,
     shortenReason: shortenReason,
-    formatNumber: formatNumber
+    formatNumber: formatNumber,
+    normaliseColumnName: normaliseColumnName,
+    normaliseSubdivision: normaliseSubdivision,
+    compareSubdivisions: compareSubdivisions
   };
 })(window);

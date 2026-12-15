@@ -132,14 +132,23 @@
     const curveTitle = element('div', 'm', 'DCU Installation Curve');
     curveTitle.style.marginTop = '8px';
 
-    body.replaceChildren(
+    const contents = [
       element('div', 'big', metrics.total),
       subtitle,
-      capacity,
-      curveTitle,
-      renderCurve(metrics),
-      element('div', 'm', '+' + metrics.monthAdds + ' Installed in ' + metrics.monthLabel)
-    );
+      capacity
+    ];
+    if (metrics.hasDateData) {
+      contents.push(
+        curveTitle,
+        renderCurve(metrics),
+        element('div', 'm', '+' + metrics.monthAdds + ' Installed in ' + metrics.monthLabel)
+      );
+    } else {
+      const noDateMessage = element('div', 'm', 'No date data');
+      noDateMessage.style.marginTop = '12px';
+      contents.push(noDateMessage);
+    }
+    body.replaceChildren.apply(body, contents);
   }
 
   function renderReasons(metrics) {
@@ -182,7 +191,9 @@
     metrics.recent.forEach(function (record, index) {
       const row = element('tr');
       row.appendChild(element('td', '', index + 1));
-      row.appendChild(element('td', '', record.name));
+      const nameCell = element('td', '', record.name);
+      nameCell.title = record.name;
+      row.appendChild(nameCell);
       row.appendChild(element('td', '', record.kva == null ? 'N/A' : record.kva + ' kVA'));
       const status = element('span', 'tag', labels[record.status]);
       status.style.color = colors[record.status];

@@ -84,7 +84,8 @@
   function mapRecords(records) {
     const valid = records.filter(function (record) {
       return Number.isFinite(record.lat) && Number.isFinite(record.lon) &&
-        record.lat !== 0 && record.lon !== 0;
+        record.lat >= -90 && record.lat <= 90 &&
+        record.lon >= -180 && record.lon <= 180;
     });
     if (!valid.length) return [];
 
@@ -225,14 +226,16 @@
     const statusLabels = { I: 'Installed', N: 'Not installed', D: 'Duplicate' };
     points.forEach(function (point) {
       const isAnomaly = point.status !== 'I';
-      const halo = svgElement('circle', {
-        cx: point.x.toFixed(1),
-        cy: point.y.toFixed(1),
-        r: isAnomaly ? '5.4' : '4.4',
-        fill: colors[point.status],
-        'fill-opacity': isAnomaly ? '.28' : '.16',
-        filter: 'url(#map-glow)'
-      });
+      if (isAnomaly) {
+        svg.appendChild(svgElement('circle', {
+          cx: point.x.toFixed(1),
+          cy: point.y.toFixed(1),
+          r: '5.4',
+          fill: colors[point.status],
+          'fill-opacity': '.28',
+          filter: 'url(#map-glow)'
+        }));
+      }
       const dot = svgElement('circle', {
         cx: point.x.toFixed(1),
         cy: point.y.toFixed(1),
@@ -244,7 +247,7 @@
       const capacity = record.kva == null ? 'N/A' : record.kva + ' kVA';
       dot.appendChild(svgElement('title', {},
         (record.name || 'Unnamed DTR') + ' • ' + capacity + ' • ' + statusLabels[point.status]));
-      svg.append(halo, dot);
+      svg.appendChild(dot);
     });
   }
 
@@ -281,6 +284,14 @@
     addMapTexture(svg);
 
     const points = mapRecords(metrics.records);
+    if (!points.length) {
+      const noGpsMessage = element('div', 'm', 'No GPS data');
+      noGpsMessage.style.padding = '28px 8px';
+      noGpsMessage.style.textAlign = 'center';
+      noGpsMessage.setAttribute('role', 'status');
+      document.getElementById('footprint-body').replaceChildren(noGpsMessage);
+      return;
+    }
     nearestRoads(points).forEach(function (road) {
       svg.appendChild(svgElement('path', {
         d: road,
