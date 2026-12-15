@@ -1,24 +1,55 @@
-/* Responsive sphere, neon status bands, and motion details. */
-.cen{position:relative;min-height:520px}
-.cen svg{display:block;width:100%;height:auto;overflow:visible}
-.hero-band{cursor:default;transition:filter .25s ease}
-.hero-band:hover{
-  filter:drop-shadow(0 0 7px currentColor) drop-shadow(0 0 13px currentColor);
+/* Sizes the hero SVG and styles its glass bands, network, and motion. */
+.hero{
+  display:flex;
+  min-height:0;
+  align-items:center;
+  justify-content:center;
 }
-.hero-node{
+.hero .cen{
+  display:flex;
+  width:100%;
+  height:100%;
+  min-height:0;
+  align-items:center;
+  justify-content:center;
+  overflow:visible;
+}
+.hero .cen svg{
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  overflow:visible;
+}
+.hero-band{
+  cursor:default;
+  transition:filter .25s ease;
+}
+.hero-band:hover{
+  filter:drop-shadow(0 0 7px currentColor) drop-shadow(0 0 16px currentColor);
+}
+.hero-node,.hero-node-ring{
   animation:hero-node-pulse 2.5s ease-in-out infinite;
 }
-.hero-warning text{font-family:"Segoe UI",Arial,sans-serif}
-.hero-flow{pointer-events:none}
+.hero-node-icon,.hero-warning,.hero-static-arrow,.hero-flow{
+  pointer-events:none;
+}
+.hero-warning text{
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+.hero-callout-title,.hero-callout-detail{
+  font-family:"Rajdhani","Orbitron","Segoe UI",Arial,sans-serif;
+}
 @keyframes hero-node-pulse{
   0%,100%{opacity:.6}
   50%{opacity:1}
 }
-@media(max-width:1100px){
-  .cen{min-height:auto}
-  .cen svg{max-width:100%}
-}
 @media(prefers-reduced-motion:reduce){
-  .hero-node{animation:none;opacity:1}
+  .hero-node,.hero-node-ring{
+    animation:none;
+    opacity:1;
+  }
   .hero-band{transition:none}
+  .hero-flow animateMotion{display:none}
 }
