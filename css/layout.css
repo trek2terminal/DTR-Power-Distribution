@@ -102,6 +102,14 @@
 .col-left>.card,.col-right>.card,.bottom>.card{flex:1 1 auto}
 #assets,#capacity{flex:2 1 auto}
 
+@media(max-width:1099px){
+  .dashboard-summary .kp{grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+  .dashboard-summary .kp>div{min-width:0;padding:0 var(--s-2)}
+  .dashboard-summary .kp>div:nth-child(-n+3){grid-column:span 2}
+  .dashboard-summary .kp>div:nth-child(n+4){grid-column:span 3}
+  .dashboard-summary .kp>div:nth-child(3),.dashboard-summary .kp>div:last-child{border-right:0}
+}
+
 @media(max-width:1023px),(orientation:portrait){
   #dashboard.dash{height:auto;min-height:100dvh;overflow:visible}
   .hd{padding:0 2rem var(--s-2)}
@@ -109,11 +117,7 @@
   .dashboard-appbar .appbar-breadcrumb{display:none}
   .dashboard-summary{align-items:stretch;flex-direction:column;gap:var(--s-3)}
   .dashboard-summary .kp{width:100%;max-width:none;flex:none}
-  .dashboard-summary .kp{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;overflow:visible}
-  .dashboard-summary .kp>div{min-width:0;padding:0 var(--s-2);white-space:normal}
-  .dashboard-summary .kp>div:nth-child(-n+3){grid-column:span 2}
-  .dashboard-summary .kp>div:nth-child(n+4){grid-column:span 3}
-  .dashboard-summary .kp>div:nth-child(3),.dashboard-summary .kp>div:last-child{border-right:0}
+  .dashboard-summary .kp{overflow:visible}
   .board{
     flex:none;
     grid-template-columns:repeat(2,minmax(0,1fr));

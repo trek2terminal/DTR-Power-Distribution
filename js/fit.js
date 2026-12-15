@@ -50,7 +50,7 @@
 
     let size = Number.parseFloat(root.getComputedStyle(el).fontSize);
     if (!Number.isFinite(size) || size <= 0) return;
-    const minimumSize = size * .62;
+    const minimumSize = size * (el.classList.contains('recent-status') ? .45 : .62);
     while (el.scrollWidth > availableWidth + 1 && size > minimumSize) {
       size = Math.max(minimumSize, size * .96);
       el.style.fontSize = size + 'px';

@@ -45,15 +45,22 @@
     const svg = svgElement('svg');
     svg.setAttribute('viewBox', '0 0 200 50');
     svg.setAttribute('width', '100%');
-    svg.setAttribute('height', '64');
+    svg.setAttribute('height', '100%');
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', labels().assets.curveAccessibleName);
 
+    const values = metrics.curve.length ? metrics.curve : [0, 0];
+    const minimum = Math.min.apply(null, values);
+    const maximum = Math.max.apply(null, values);
+    const range = maximum - minimum || Math.max(Math.abs(maximum), 1);
+    const padding = range * .1;
+    const lower = minimum - padding;
+    const upper = maximum + padding;
     const points = metrics.curve.map(function (value, index) {
       return {
-        x: index / (metrics.curve.length - 1) * 200,
-        y: 46 - value / metrics.curveMax * 42
+        x: metrics.curve.length > 1 ? index / (metrics.curve.length - 1) * 200 : 100,
+        y: 44 - (value - lower) / (upper - lower) * 38
       };
     });
     const line = curvePath(points);
@@ -77,6 +84,15 @@
     gradientEnd.setAttribute('stop-opacity', '0');
     gradient.append(gradientStart, gradientEnd);
 
+    const grid = svgElement('g');
+    grid.setAttribute('class', 'assets-curve-grid');
+    [12, 25, 38].forEach(function (y) {
+      const line = svgElement('path');
+      line.setAttribute('d', 'M0 ' + y + ' H200');
+      line.setAttribute('vector-effect', 'non-scaling-stroke');
+      grid.appendChild(line);
+    });
+
     const filter = svgElement('filter');
     filter.setAttribute('id', 'curve-glow');
     filter.setAttribute('x', '-20%');
@@ -95,13 +111,13 @@
     filter.append(blur, merge);
     definitions.append(gradient, filter);
     svg.appendChild(definitions);
-
     const area = svgElement('path');
     area.setAttribute('class', 'assets-curve-area');
-    area.setAttribute('d', line + ' L' + last.x.toFixed(1) + ' 50 L' +
-      first.x.toFixed(1) + ' 50 Z');
+    area.setAttribute('d', line + ' L' + last.x.toFixed(1) + ' 47 L' +
+      first.x.toFixed(1) + ' 47 Z');
     area.setAttribute('fill', 'url(#curve-fill)');
     svg.appendChild(area);
+    svg.appendChild(grid);
 
     const curve = svgElement('path');
     curve.setAttribute('class', 'assets-curve-line');
@@ -157,9 +173,11 @@
           count: metrics.monthAdds
         }));
       monthAddition.setAttribute('data-fit', '');
+      const curveChart = element('div', 'assets-curve-chart');
+      curveChart.appendChild(renderCurve(metrics));
       contents.push(
         curveTitle,
-        renderCurve(metrics),
+        curveChart,
         monthAddition
       );
     } else {
@@ -180,14 +198,17 @@
       return;
     }
 
+    const maximum = metrics.reasons.reduce(function (current, entry) {
+      return Math.max(current, entry[1]);
+    }, 0);
+
     metrics.reasons.forEach(function (entry) {
+      const item = element('div', 'reason-item');
       const row = element('div', 'r');
       row.setAttribute('data-reason', entry[0]);
       row.setAttribute('data-count', entry[1]);
       const reasonName = element('span', '', entry[0] + ':');
-      reasonName.setAttribute('data-fit', '');
       const reasonCount = element('b', '', entry[1]);
-      reasonCount.setAttribute('data-fit', '');
       row.append(reasonName, reasonCount);
       const bar = element('div', 'bar reason-bar');
       bar.setAttribute('data-reason', entry[0]);
@@ -196,11 +217,11 @@
         entry[0] + ' • ' + entry[1] + ' (' +
         (metrics.notInstalled ? (entry[1] / metrics.notInstalled * 100).toFixed(1) : '0.0') + '%)');
       const fill = element('i', 'reason-fill');
-      const ratio = metrics.notInstalled ? entry[1] / metrics.notInstalled : 0;
+      const ratio = maximum ? Math.max(.02, entry[1] / maximum) : 0;
       fill.style.setProperty('--fill-scale', ratio);
-      fill.style.transform = 'scaleX(' + ratio + ')';
       bar.appendChild(fill);
-      body.append(row, bar);
+      item.append(row, bar);
+      body.appendChild(item);
     });
   }
 
@@ -235,12 +256,22 @@
         : record.kva + ' ' + labels().common.kva));
       const status = element('span', 'chip ' + variants[record.status],
         labels().statuses[record.status].recent);
+      status.classList.add('recent-status');
       status.setAttribute('data-fit', '');
       const statusCell = element('td');
       statusCell.appendChild(status);
       row.appendChild(statusCell);
       rows.appendChild(row);
     });
+
+    for (let index = metrics.recent.length; index < 4; index++) {
+      const emptyRow = element('tr', 'recent-empty-row');
+      emptyRow.setAttribute('aria-hidden', 'true');
+      for (let column = 0; column < 4; column++) {
+        emptyRow.appendChild(element('td'));
+      }
+      rows.appendChild(emptyRow);
+    }
 
     table.append(head, rows);
     body.replaceChildren(table);

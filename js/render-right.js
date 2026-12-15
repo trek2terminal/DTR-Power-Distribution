@@ -195,10 +195,10 @@
 
   function renderCapacity(metrics) {
     const body = document.getElementById('capacity-body');
-    const summary = element('div', 'm capacity-summary', Yitran.config.formatLabel(
-      labels().capacity.totalMonitored,
-      { capacity: Yitran.config.formatNumber(metrics.totalKva) }
-    ));
+    const summaryText = Yitran.config.formatLabel(labels().capacity.totalMonitored, {
+      capacity: Yitran.config.formatNumber(metrics.totalKva)
+    }).replace(/ KVA$/, '\u00a0KVA');
+    const summary = element('div', 'm capacity-summary', summaryText);
     summary.setAttribute('data-fit', '');
     const bars = element('div', 'cb chart-bars');
     const axisTitle = element('span', 'cb-axis-title', labels().common.kva);

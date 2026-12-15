@@ -219,6 +219,12 @@
     return values;
   }
 
+  function reasonMaximum(metrics) {
+    return metrics ? metrics.reasons.reduce(function (maximum, entry) {
+      return Math.max(maximum, entry[1]);
+    }, 0) : 0;
+  }
+
   function capacityValues(metrics) {
     const values = Object.create(null);
     if (metrics) {
@@ -272,13 +278,14 @@
     dashboard.classList.add('is-data-animating');
 
     doc.querySelectorAll('.reason-bar').forEach(function (bar) {
-      const reason = bar.dataset.reason || bar.previousElementSibling.textContent.replace(/:$/, '');
-      const target = Number(bar.dataset.count) / Math.max(1, metrics.notInstalled);
+      const reason = bar.dataset.reason ||
+        bar.querySelector('.r').dataset.reason;
+      const target = Math.max(.02, Number(bar.dataset.count) /
+        Math.max(1, reasonMaximum(metrics)));
       const previousRatio = (oldReasons[reason] || 0) /
-        Math.max(1, previous ? previous.notInstalled : 0);
-      const start = target ? previousRatio / target : 0;
+        Math.max(1, previous ? reasonMaximum(previous) : 0);
       transitionValue(bar.querySelector('.reason-fill'), 'transform',
-        'scaleX(' + start + ')', 'scaleX(1)');
+        'scaleX(' + previousRatio + ')', 'scaleX(' + target + ')');
     });
 
     doc.querySelectorAll('.st-progress-fill').forEach(function (fill) {
