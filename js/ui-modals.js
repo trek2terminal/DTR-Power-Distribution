@@ -128,12 +128,17 @@
     });
   }
 
-  function showUpload() {
+  function showUpload(file, openPicker) {
     const overlay = byId('ov');
     overlay.replaceChildren(buildUploadDialog());
+    overlay.hidden = false;
     overlay.style.display = 'flex';
     bindUpload();
-    byId('dz').focus();
+    if (file) submitFile(file);
+    else {
+      byId('dz').focus();
+      if (openPicker) byId('fi').click();
+    }
   }
 
   function showError(message) {
@@ -210,6 +215,7 @@
     groups.forEach(function (group) {
       grid.appendChild(makeSubdivisionButton(group, function (subdivision) {
         overlay.style.display = 'none';
+        overlay.hidden = true;
         onChoose(subdivision);
       }));
     });
@@ -222,11 +228,12 @@
     uploadLink.href = '#';
     uploadLink.addEventListener('click', function (event) {
       event.preventDefault();
-      showUpload();
+      showUpload(null, true);
     });
     footer.appendChild(uploadLink);
     dialog.append(grid, footer);
     overlay.replaceChildren(dialog);
+    overlay.hidden = false;
     overlay.style.display = 'flex';
     const firstButton = grid.querySelector('button');
     if (firstButton) firstButton.focus();
@@ -239,6 +246,7 @@
       const dashboard = byId('dashboard');
       if (!overlay || !dashboard || dashboard.hidden || !overlay.querySelector('.sd')) return;
       overlay.style.display = 'none';
+      overlay.hidden = true;
       const trigger = document.querySelector('[data-action="change-subdivision"]');
       if (trigger) trigger.focus();
     });
@@ -247,12 +255,15 @@
   function init(options) {
     handlers = options || {};
     bindKeyboard();
-    showUpload();
+    if (handlers.showUploadOnInit !== false) showUpload();
   }
 
   function hide() {
     const overlay = byId('ov');
-    if (overlay) overlay.style.display = 'none';
+    if (overlay) {
+      overlay.style.display = 'none';
+      overlay.hidden = true;
+    }
   }
 
   Yitran.uiModals = {

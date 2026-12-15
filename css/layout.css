@@ -136,3 +136,5 @@ h1{margin:0;font-size:2.8rem;letter-spacing:.1rem;line-height:1.05;text-shadow:0
   #spectrum{min-height:10rem}
   #footprint{min-height:14.5rem}
 }
+
+#dashboard[hidden]{display:none}

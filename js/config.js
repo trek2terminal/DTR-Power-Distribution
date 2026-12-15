@@ -3,6 +3,43 @@
   const Yitran = root.Yitran = root.Yitran || {};
   const colors = { I: '#2cff8a', N: '#ff4a4a', D: '#ffb02e' };
   const LABELS = {
+    landing: {
+      uploadButton: 'Upload file',
+      eyebrow: 'YITRAN • DCU INSTALLATION TELEMETRY',
+      localChip: 'LOCAL ANALYSIS',
+      headingLine1: 'Installation',
+      headingLine2: 'performance,',
+      headingAccent: 'live.',
+      description: 'Turn your installation report into a clear, interactive dashboard. Explore status, capacity, reasons and location as soon as your file is loaded.',
+      features: {
+        trendsTitle: 'Installation trends',
+        trendsDescription: 'Follow dated installations',
+        statusTitle: 'Status breakdown',
+        statusDescription: 'See progress at a glance',
+        capacityTitle: 'Capacity overview',
+        capacityDescription: 'Compare transformer ratings',
+        reasonsTitle: 'Pending reasons',
+        reasonsDescription: 'Find setup blockers',
+        mapTitle: 'Geographical footprint',
+        mapDescription: 'View available GPS points',
+        recentTitle: 'Recent entries',
+        recentDescription: 'Review report records'
+      },
+      previewKicker: 'DASHBOARD PREVIEW',
+      previewReady: 'READY FOR YOUR DATA',
+      previewStatus: 'STATUS',
+      previewCapacity: 'CAPACITY',
+      previewCoverage: 'COVERAGE',
+      previewNote: 'Charts and status cards populate from your selected report.',
+      uploadHeading: 'Upload your installation data',
+      browserOnly: 'Browser only',
+      dropHeading: 'Analyse your installation report',
+      dropInstruction: 'Drop a report here or choose one from your computer',
+      fileTypes: '.XLSX / .XLS / .CSV',
+      browseFile: 'Browse file',
+      privacyNote: 'Processed entirely in your browser. Nothing is uploaded.',
+      footer: 'BETTER INSIGHTS  |  SMARTER DECISIONS  |  GREATER IMPACT'
+    },
     header: {
       title: 'POWER DISTRIBUTION OVERVIEW',
       documentTitle: 'Power Distribution Overview – Yitran',

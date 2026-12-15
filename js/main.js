@@ -15,6 +15,7 @@
     const metrics = Yitran.aggregate.compute(records, subdivision);
     renderAll(metrics);
     document.getElementById('dashboard').hidden = false;
+    document.getElementById('landing').hidden = true;
   }
 
   function openSubdivisionPicker() {
@@ -38,6 +39,48 @@
     });
   }
 
+  function bindLandingActions() {
+    const landing = document.getElementById('landing');
+    const dropZone = document.getElementById('landing-dropzone');
+    const fileInput = document.getElementById('landing-file-input');
+    const openFilePicker = function () { fileInput.click(); };
+
+    landing.querySelectorAll('[data-action="upload-file"]').forEach(function (button) {
+      button.addEventListener('click', openFilePicker);
+    });
+
+    fileInput.addEventListener('change', function () {
+      const file = fileInput.files[0];
+      fileInput.value = '';
+      if (file) Yitran.uiModals.showUpload(file);
+    });
+
+    dropZone.addEventListener('click', function () {
+      openFilePicker();
+    });
+    dropZone.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openFilePicker();
+      }
+    });
+    dropZone.addEventListener('dragover', function (event) {
+      event.preventDefault();
+      dropZone.classList.add('is-dragging');
+    });
+    dropZone.addEventListener('dragleave', function (event) {
+      if (!dropZone.contains(event.relatedTarget)) {
+        dropZone.classList.remove('is-dragging');
+      }
+    });
+    dropZone.addEventListener('drop', function (event) {
+      event.preventDefault();
+      dropZone.classList.remove('is-dragging');
+      const file = event.dataTransfer.files[0];
+      if (file) Yitran.uiModals.showUpload(file);
+    });
+  }
+
   function applyStaticLabels() {
     const labels = Yitran.config.LABELS;
     document.querySelectorAll('[data-label],[data-label-alt]').forEach(function (element) {
@@ -55,6 +98,7 @@
   }
 
   applyStaticLabels();
-  Yitran.uiModals.init({ onFile: handleFile });
+  Yitran.uiModals.init({ onFile: handleFile, showUploadOnInit: false });
+  bindLandingActions();
   bindDashboardActions();
 })(window);

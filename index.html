@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-label="header.documentTitle"></title>
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/landing.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/hero.css">
@@ -40,6 +41,106 @@
     </svg>
     <div class="bg-vignette"></div>
   </div>
+  <section class="landing-page" id="landing" aria-labelledby="landing-heading">
+    <header class="landing-top">
+      <div class="landing-brand">
+        <img src="assets/yitran-dark.png" alt="" data-label-alt="common.logoAlt">
+      </div>
+      <div class="landing-actions">
+        <button class="landing-button landing-button-primary" type="button" data-action="upload-file">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span data-label="landing.uploadButton"></span>
+        </button>
+      </div>
+    </header>
+    <main class="landing-main">
+      <div class="landing-grid">
+        <section class="landing-story" aria-labelledby="landing-heading">
+          <p class="landing-eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span data-label="landing.eyebrow"></span>
+            <span class="landing-local-chip"><span class="local-pulse" aria-hidden="true"></span><span data-label="landing.localChip"></span></span>
+          </p>
+          <h1 id="landing-heading">
+            <span data-label="landing.headingLine1"></span><br>
+            <span data-label="landing.headingLine2"></span>
+            <span class="landing-accent" data-label="landing.headingAccent"></span>
+          </h1>
+          <p class="landing-description" data-label="landing.description"></p>
+          <div class="landing-features">
+            <article class="landing-feature">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 19V5m0 14h18M6 15l4-4 3 2 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><strong data-label="landing.features.trendsTitle"></strong><small data-label="landing.features.trendsDescription"></small></span>
+            </article>
+            <article class="landing-feature">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M5 7h14M5 17h14M8 7l-4 6h8L8 7Zm8 4-4 6h8l-4-6Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><strong data-label="landing.features.statusTitle"></strong><small data-label="landing.features.statusDescription"></small></span>
+            </article>
+            <article class="landing-feature">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V9h4v11m4 0V4h4v16m4 0v-7h4v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><strong data-label="landing.features.capacityTitle"></strong><small data-label="landing.features.capacityDescription"></small></span>
+            </article>
+            <article class="landing-feature">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2.8 19h18.4L12 3Zm0 5.5v5m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><strong data-label="landing.features.reasonsTitle"></strong><small data-label="landing.features.reasonsDescription"></small></span>
+            </article>
+            <article class="landing-feature">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5.5 9 3l6 2.5L21 3v15.5L15 21l-6-2.5L3 21V5.5Zm6-2.2v15.2m6-13v15.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/></svg>
+              <span><strong data-label="landing.features.mapTitle"></strong><small data-label="landing.features.mapDescription"></small></span>
+            </article>
+            <article class="landing-feature">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8m-8 4h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><strong data-label="landing.features.recentTitle"></strong><small data-label="landing.features.recentDescription"></small></span>
+            </article>
+          </div>
+          <aside class="landing-preview" aria-labelledby="landing-preview-heading">
+            <div class="preview-heading">
+              <span class="preview-kicker" id="landing-preview-heading" data-label="landing.previewKicker"></span>
+              <span class="preview-live"><span aria-hidden="true"></span><span data-label="landing.previewReady"></span></span>
+            </div>
+            <div class="preview-content">
+              <div class="preview-summary" aria-hidden="true">
+                <div><small data-label="landing.previewStatus"></small><i></i></div>
+                <div><small data-label="landing.previewCapacity"></small><i></i></div>
+                <div><small data-label="landing.previewCoverage"></small><i></i></div>
+              </div>
+              <svg class="preview-chart" viewBox="0 0 250 64" preserveAspectRatio="none" aria-hidden="true">
+                <path class="preview-gridline" d="M0 16H250M0 36H250M0 56H250"/>
+                <path class="preview-chart-line" d="M4 50 C30 42 38 44 58 34 S90 39 111 27 S147 36 168 19 S205 25 246 7"/>
+                <circle class="preview-chart-dot" cx="246" cy="7" r="3"/>
+              </svg>
+            </div>
+            <p data-label="landing.previewNote"></p>
+          </aside>
+        </section>
+        <section class="landing-upload-side" aria-labelledby="landing-upload-heading">
+          <div class="landing-upload-card">
+            <div class="landing-card-heading">
+              <h2 id="landing-upload-heading" data-label="landing.uploadHeading"></h2>
+              <span class="browser-only"><span aria-hidden="true">✓</span> <span data-label="landing.browserOnly"></span></span>
+            </div>
+            <div class="landing-dropzone" id="landing-dropzone" role="button" tabindex="0">
+              <span class="landing-upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <strong data-label="landing.dropHeading"></strong>
+              <span class="drop-instruction" data-label="landing.dropInstruction"></span>
+              <span class="file-types" data-label="landing.fileTypes"></span>
+              <span class="landing-button landing-button-primary landing-browse-visual"><span data-label="landing.browseFile"></span></span>
+            </div>
+          </div>
+          <p class="landing-privacy">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 4 5v4.1c0 3.8 2.6 6.7 6 8.4 3.4-1.7 6-4.6 6-8.4V5l-6-2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m7.5 10 1.7 1.7 3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-label="landing.privacyNote"></span>
+          </p>
+        </section>
+      </div>
+      <footer class="landing-footer" data-label="landing.footer"></footer>
+    </main>
+    <input id="landing-file-input" type="file" accept=".xlsx,.xls,.csv" hidden>
+  </section>
   <div class="dash" id="dashboard" hidden>
     <header class="hd" id="header">
       <div class="brand-block">
@@ -101,7 +202,7 @@
       </aside>
     </main>
   </div>
-  <div class="ov" id="ov"></div>
+  <div class="ov" id="ov" hidden></div>
   <script src="js/lib/xlsx.mini.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/parser.js"></script>
