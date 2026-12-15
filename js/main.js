@@ -3,6 +3,11 @@
   const Yitran = root.Yitran = root.Yitran || {};
   let records = [];
 
+  function setScreen(screen) {
+    document.documentElement.dataset.screen = screen;
+    document.body.dataset.screen = screen;
+  }
+
   function renderAll(metrics) {
     Yitran.render.header(metrics);
     Yitran.render.left(metrics);
@@ -16,6 +21,7 @@
     renderAll(metrics);
     document.getElementById('dashboard').hidden = false;
     document.getElementById('landing').hidden = true;
+    setScreen('dashboard');
   }
 
   function openSubdivisionPicker() {
@@ -97,6 +103,7 @@
     });
   }
 
+  setScreen('landing');
   applyStaticLabels();
   Yitran.uiModals.init({ onFile: handleFile, showUploadOnInit: false });
   bindLandingActions();

@@ -24,22 +24,25 @@
 }
 .hero-band{
   cursor:default;
-  transition:filter .25s ease;
+  transition:filter var(--d-base) var(--ease-out);
 }
 .hero-band:hover{
   filter:drop-shadow(0 0 7px currentColor) drop-shadow(0 0 16px currentColor);
 }
 .hero-node,.hero-node-ring{
-  animation:hero-node-pulse 2.5s ease-in-out infinite;
+  animation:hero-node-pulse var(--d-node-pulse) var(--ease-in-out) infinite;
 }
 .hero-node-icon,.hero-warning,.hero-static-arrow,.hero-flow{
   pointer-events:none;
 }
 .hero-warning text{
-  font-family:"Segoe UI",Arial,sans-serif;
+  font-family:var(--font-display);
 }
-.hero-callout-title,.hero-callout-detail{
-  font-family:"Rajdhani","Orbitron","Segoe UI",Arial,sans-serif;
+.hero-callout-title,.hero-center-count,.hero-center-title,.hero-center-kva,.hero-center-capacity{
+  font-family:var(--font-display);
+}
+.hero-callout-detail{
+  font-family:var(--font-mono);
 }
 @keyframes hero-node-pulse{
   0%,100%{opacity:.6}

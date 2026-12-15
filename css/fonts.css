@@ -1,0 +1,50 @@
+/* Self-hosted font faces for offline use. */
+@font-face{
+  font-family:"Rajdhani";
+  src:url("../assets/fonts/rajdhani-latin-500-normal.woff2") format("woff2");
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Rajdhani";
+  src:url("../assets/fonts/rajdhani-latin-600-normal.woff2") format("woff2");
+  font-style:normal;
+  font-weight:600;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Rajdhani";
+  src:url("../assets/fonts/rajdhani-latin-700-normal.woff2") format("woff2");
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Inter";
+  src:url("../assets/fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Inter";
+  src:url("../assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Inter";
+  src:url("../assets/fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-style:normal;
+  font-weight:600;
+  font-display:swap;
+}
+@font-face{
+  font-family:"JetBrains Mono";
+  src:url("../assets/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+}
