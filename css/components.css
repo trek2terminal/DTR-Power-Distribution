@@ -69,6 +69,7 @@
   justify-self:center;
   color:var(--text-dim);
   font:500 var(--fs-micro) var(--font-mono);
+  white-space:pre-line;
   letter-spacing:.1em;
   text-transform:uppercase;
 }
@@ -489,6 +490,7 @@ th{background:var(--bg-2);color:var(--text);font-weight:600}
 #assets-body .assets-curve-title{margin-top:var(--s-1)}
 #assets-body .assets-curve-chart{display:flex;min-width:0;min-height:8rem;flex:1 1 auto}
 #assets-body .assets-curve-chart svg{display:block;width:100%;height:100%;min-height:0;flex:1 1 auto}
+#assets-body .assets-capacity-progress{margin-top:var(--s-2);flex:none}
 #assets-body .assets-curve-grid path{fill:none;stroke:var(--cyan);stroke-opacity:.18;stroke-width:1}
 #assets-body .assets-month-addition{margin-top:0;white-space:nowrap}
 #assets-body .assets-empty{margin-top:0}

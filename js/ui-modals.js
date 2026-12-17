@@ -404,8 +404,11 @@
         records.length.toLocaleString('en-IN') + ' RECORDS'
       : 'INSTALLATION DETAILS • ' + records.length.toLocaleString('en-IN') + ' RECORDS';
     body.appendChild(makeElement('span', 'chip chip-cyan modal-count', reportSummary));
-    if (meta.warnings.length) {
-      body.appendChild(makeElement('p', 'modal-subtitle', meta.warnings.join(' • ')));
+    const importWarnings = Array.isArray(meta.warnings)
+      ? meta.warnings
+      : (meta.importWarnings || []);
+    if (importWarnings.length) {
+      body.appendChild(makeElement('p', 'modal-subtitle', importWarnings.join(' • ')));
     }
     body.appendChild(makeElement('div', 'chip chip-cyan modal-count',
       Yitran.config.formatLabel(labels().modal.subdivisionCount, { count: records.length })));

@@ -2,7 +2,10 @@
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
   const colors = { I: 'var(--green)', N: 'var(--red)', D: 'var(--amber)' };
+  const sector = 'AGARTALA SECTOR';
+  const source = 'DCU INSTALLATION SURVEY';
   const LABELS = {
+    footerFootnote: 'Total capacity excludes duplicate entries. Capacity chart counts every row.',
     landing: {
       uploadButton: 'Upload file',
       eyebrow: 'YITRAN • DCU INSTALLATION TELEMETRY',
@@ -43,11 +46,13 @@
     header: {
       title: 'POWER DISTRIBUTION OVERVIEW',
       documentTitle: 'Power Distribution Overview – Yitran',
-      subdivisionSuffix: 'SUB-DIVISION - AGARTALA SECTOR // DCU INSTALLATION TELEMETRY',
+      subdivisionSuffix: 'SUB-DIVISION - ' + sector + ' // DCU INSTALLATION TELEMETRY',
       dataAsOf: 'DATA AS OF:',
+      fileDate: 'FILE DATE:',
       footerDataAsOf: 'DATA AS OF',
+      footerFileDate: 'FILE DATE',
       installationRate: 'INSTALLATION RATE:',
-      source: 'SOURCE: DCU INSTALLATION SURVEY',
+      sourcePrefix: 'SOURCE:',
       dashboardActions: 'Dashboard actions'
     },
     kpi: {
@@ -63,7 +68,7 @@
       reasons: 'NOT INSTALLED REASONS',
       recent: 'RECENT ENTRIES',
       spectrum: 'FLUID SPECTRUM DISTRIBUTION',
-      footprint: 'GEOGRAPHICAL FOOTPRINT - AGARTALA SECTOR',
+      footprint: 'GEOGRAPHICAL FOOTPRINT - ' + sector,
       status: 'STATUS BREAKDOWN',
       capacity: 'CAPACITY DISTRIBUTION'
     },
@@ -71,7 +76,10 @@
       totalTransformers: 'Total Transformers ({subdivision})',
       monitoredCapacity: '{capacity} KVA Monitored Capacity',
       curveTitle: 'DCU Installation Curve',
+      serialCurveTitle: 'DCU INSTALLATION CURVE (BY SERIAL NO.)',
       monthAdds: '+{count} Monthly Additions',
+      serialAdds: '{installed} of {total} DTs installed ({percent})',
+      installedCapacity: 'Installed capacity: {installed} of {total} kVA ({percent})',
       noDateData: 'No date data',
       curveAccessibleName: 'DCU Installation Curve'
     },
@@ -143,6 +151,8 @@
       noMeter: 'No Meter',
       removedShifted: 'DT Removed / Shifted',
       duplicateEntry: 'Duplicate Entry',
+      shiftedShutdown: 'Shifted / Shutdown',
+      pendingDtList: 'Pending (Not in DT List)',
       unspecified: 'Not specified'
     },
     errors: {
@@ -159,6 +169,19 @@
       noSubdivisionRows: 'No data rows with a Sub-Division value were found.'
     }
   };
+  LABELS.sector = sector;
+  LABELS.source = source;
+  const REASON_MAP = [
+    { pattern: /single consumer/i, label: 'Single Consumer DT' },
+    { pattern: /non-?jnj/i, label: 'Non-JNJ Meters Only' },
+    { pattern: /removed|cancelled/i, label: 'DT Removed' },
+    { pattern: /no meter/i, label: 'No Meter' },
+    { pattern: /shutdown|moved|shifted|not available at site/i, label: 'Shifted / Shutdown' },
+    { pattern: /not in dt status list|pending/i, label: 'Pending (Not in DT List)' }
+  ];
+  const STANDARD_KVA = [25, 63, 100, 125, 160, 200, 250, 315, 400, 500, 630, 750,
+    1000, 1250, 1600, 2000];
+  const CURVE_FALLBACK = 'serial';
   const COLUMN_ALIASES = {
     subDivision: ['subdivision', 'subdiv', 'sd'],
     name: ['dtrname', 'dtname', 'dtr', 'transformername', 'location'],
@@ -193,14 +216,14 @@
   }
 
   function shortenReason(reason) {
-    const text = String(reason || '').replace(/ ?\(.*\)/, '');
-    return text
-      .replace('Dedicated DT – Single Consumer Only', LABELS.reasons.singleConsumer)
-      .replace('Dedicated DT - Single Consumer Only', LABELS.reasons.singleConsumer)
-      .replace(/Non-?JNJ Meters Only.*/, LABELS.reasons.nonJnjMeters)
-      .replace('No Meter Under Dedicated DT', LABELS.reasons.noMeter)
-      .replace('DT Not Available at Site', LABELS.reasons.removedShifted)
-      .replace('Duplicate Entry', LABELS.reasons.duplicateEntry) || LABELS.reasons.unspecified;
+    const raw = String(reason || '');
+    const match = REASON_MAP.find(function (entry) {
+      return entry.pattern.test(raw);
+    });
+    if (match) return match.label;
+    const text = raw.split(' (')[0].trim();
+    if (!text) return LABELS.reasons.unspecified;
+    return text.length > 28 ? text.slice(0, 27) + '…' : text;
   }
 
   function formatNumber(value) {
@@ -218,6 +241,9 @@
   Yitran.config = {
     LABELS: LABELS,
     colors: colors,
+    REASON_MAP: REASON_MAP,
+    STANDARD_KVA: STANDARD_KVA,
+    CURVE_FALLBACK: CURVE_FALLBACK,
     COLUMN_ALIASES: COLUMN_ALIASES,
     aliases: COLUMN_ALIASES,
     shortenReason: shortenReason,

@@ -48,19 +48,27 @@
     svg.setAttribute('height', '100%');
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', labels().assets.curveAccessibleName);
+    svg.setAttribute('aria-label', metrics.curveMode === 'serial'
+      ? labels().assets.serialCurveTitle
+      : labels().assets.curveAccessibleName);
 
-    const values = metrics.curve.length ? metrics.curve : [0, 0];
-    const minimum = Math.min.apply(null, values);
-    const maximum = Math.max.apply(null, values);
+    const values = metrics.curve.length
+      ? metrics.curve
+      : [{ x: 0, y: 0 }, { x: 1, y: 0 }];
+    const yValues = values.map(function (point) { return point.y; });
+    const minimum = Math.min.apply(null, yValues);
+    const maximum = Math.max.apply(null, yValues);
     const range = maximum - minimum || Math.max(Math.abs(maximum), 1);
     const padding = range * .1;
     const lower = minimum - padding;
     const upper = maximum + padding;
-    const points = metrics.curve.map(function (value, index) {
+    const minimumX = values[0].x;
+    const maximumX = values[values.length - 1].x;
+    const rangeX = maximumX - minimumX;
+    const points = values.map(function (point) {
       return {
-        x: metrics.curve.length > 1 ? index / (metrics.curve.length - 1) * 200 : 100,
-        y: 44 - (value - lower) / (upper - lower) * 38
+        x: rangeX ? (point.x - minimumX) / rangeX * 200 : 100,
+        y: 44 - (point.y - lower) / (upper - lower) * 38
       };
     });
     const line = curvePath(points);
@@ -157,7 +165,10 @@
         capacity: Yitran.config.formatNumber(metrics.totalKva)
       }));
     capacity.setAttribute('data-fit', '');
-    const curveTitle = element('div', 'm assets-curve-title', labels().assets.curveTitle);
+    const curveTitle = element('div', 'm assets-curve-title',
+      metrics.curveMode === 'serial'
+        ? labels().assets.serialCurveTitle
+        : labels().assets.curveTitle);
     curveTitle.setAttribute('data-fit', '');
 
     const total = element('div', 'big', metrics.total);
@@ -180,10 +191,37 @@
         curveChart,
         monthAddition
       );
+    } else if (metrics.curveMode === 'serial') {
+      const curveChart = element('div', 'assets-curve-chart');
+      curveChart.appendChild(renderCurve(metrics));
+      const serialAddition = element('div', 'm assets-month-addition',
+        Yitran.config.formatLabel(labels().assets.serialAdds, {
+          installed: metrics.installed,
+          total: metrics.total,
+          percent: metrics.pct.installed
+        }));
+      serialAddition.setAttribute('data-fit', '');
+      contents.push(curveTitle, curveChart, serialAddition);
     } else {
-      const noDateMessage = element('div', 'm assets-empty', labels().assets.noDateData);
-      noDateMessage.setAttribute('data-fit', '');
-      contents.push(noDateMessage);
+      const progressPercent = metrics.totalKva
+        ? metrics.installedKva / metrics.totalKva * 100
+        : 0;
+      const progressLabel = element('div', 'm assets-empty',
+        Yitran.config.formatLabel(labels().assets.installedCapacity, {
+          installed: Yitran.config.formatNumber(metrics.installedKva),
+          total: Yitran.config.formatNumber(metrics.totalKva),
+          percent: progressPercent.toFixed(1) + '%'
+        }));
+      progressLabel.setAttribute('data-fit', '');
+      const progress = element('div', 'bar assets-capacity-progress');
+      progress.setAttribute('role', 'progressbar');
+      progress.setAttribute('aria-valuemin', '0');
+      progress.setAttribute('aria-valuemax', '100');
+      progress.setAttribute('aria-valuenow', String(progressPercent));
+      const fill = element('i');
+      fill.style.width = progressPercent + '%';
+      progress.appendChild(fill);
+      contents.push(progressLabel, progress);
     }
     body.replaceChildren.apply(body, contents);
   }
@@ -217,7 +255,7 @@
         entry[0] + ' • ' + entry[1] + ' (' +
         (metrics.notInstalled ? (entry[1] / metrics.notInstalled * 100).toFixed(1) : '0.0') + '%)');
       const fill = element('i', 'reason-fill');
-      const ratio = maximum ? Math.max(.02, entry[1] / maximum) : 0;
+      const ratio = maximum ? entry[1] / maximum : 0;
       fill.style.setProperty('--fill-scale', ratio);
       bar.appendChild(fill);
       item.append(row, bar);

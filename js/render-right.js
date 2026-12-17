@@ -24,31 +24,11 @@
   }
 
   function statusShares(metrics) {
-    const statuses = [
-      { key: 'I', count: metrics.installed },
-      { key: 'N', count: metrics.notInstalled },
-      { key: 'D', count: metrics.duplicates }
-    ];
-    const shares = statuses.map(function (status, index) {
-      const exactTenths = metrics.total ? status.count / metrics.total * 1000 : 0;
-      const tenths = Math.floor(exactTenths);
-      return { key: status.key, tenths: tenths, remainder: exactTenths - tenths, index: index };
-    });
-    if (metrics.total) {
-      let tenthsLeft = 1000 - shares.reduce(function (sum, share) { return sum + share.tenths; }, 0);
-      shares.slice().sort(function (a, b) {
-        return b.remainder - a.remainder || a.index - b.index;
-      }).forEach(function (share) {
-        if (tenthsLeft > 0) {
-          shares[share.index].tenths++;
-          tenthsLeft--;
-        }
-      });
-    }
-    return shares.reduce(function (result, share) {
-      result[share.key] = share.tenths / 10;
-      return result;
-    }, {});
+    return {
+      I: Number.parseFloat(metrics.pct.installed),
+      N: Number.parseFloat(metrics.pct.notInstalled),
+      D: Number.parseFloat(metrics.pct.duplicates)
+    };
   }
 
   function formatPercent(percent) {
@@ -142,6 +122,9 @@
       const percent = shares[group.key];
       const card = element('div', 'card stat-card st ' + variants[group.key]);
       card.setAttribute('data-status-key', group.key);
+      if (group.key === 'D' && metrics.duplicateReasonSummary) {
+        card.setAttribute('data-motion-tooltip', metrics.duplicateReasonSummary);
+      }
 
       const details = element('div', 'st-copy');
       const title = element('div', 't st-title');

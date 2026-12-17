@@ -6,6 +6,7 @@ global.window = global;
 global.XLSX = require(path.join(__dirname, '..', 'js', 'lib', 'xlsx.mini.min.js'));
 require(path.join(__dirname, '..', 'js', 'config.js'));
 require(path.join(__dirname, '..', 'js', 'parser.js'));
+require(path.join(__dirname, '..', 'js', 'aggregate.js'));
 
 global.FileReader = class {
   readAsArrayBuffer(file) {
@@ -44,6 +45,16 @@ async function main() {
   const parser = global.Yitran.parser;
   const formatB = await parser.parseFile(inputFile(process.argv[2]));
   const formatA = await parser.parseFile(inputFile(process.argv[3]));
+  const formatBMetrics = global.Yitran.aggregate.compute(
+    formatB.records,
+    'ESD-III',
+    formatB.meta
+  );
+  const formatAMetrics = global.Yitran.aggregate.compute(
+    formatA.records,
+    'ESD-III',
+    formatA.meta
+  );
   const expectedB = {
     'ESD-I': [224, 118, 85, 21],
     'ESD-II': [168, 82, 86, 0],
@@ -85,6 +96,42 @@ async function main() {
     statusCounts(formatA.records, 'ESD-III').notInstalled,
     statusCounts(formatA.records, 'ESD-III').duplicate
   ], [113, 52, 5], 'Unexpected Format A status counts for ESD-III');
+  assert.deepStrictEqual([
+    formatBMetrics.total,
+    formatBMetrics.installed,
+    formatBMetrics.notInstalled,
+    formatBMetrics.duplicates,
+    formatBMetrics.pct.installed,
+    formatBMetrics.pct.notInstalled,
+    formatBMetrics.pct.duplicates,
+    formatBMetrics.installedKva,
+    formatBMetrics.totalKva
+  ], [184, 113, 66, 5, '61.4%', '35.9%', '2.7%', 22894, 32401]);
+  assert.strictEqual(formatBMetrics.capacity.find(function (entry) {
+    return entry[0] === 'N/A';
+  })[1], 11);
+  assert.strictEqual(formatBMetrics.capacity.reduce(function (sum, entry) {
+    return sum + entry[1];
+  }, 0), 184);
+  assert.deepStrictEqual(formatBMetrics.reasons, [
+    ['Single Consumer DT', 29],
+    ['Non-JNJ Meters Only', 22],
+    ['DT Removed', 8],
+    ['No Meter', 4],
+    ['Shifted / Shutdown', 3]
+  ]);
+  assert.deepStrictEqual(formatBMetrics.recent.map(function (record) {
+    return record.name;
+  }), ['Jio Tower(Ganaraj)', 'Lake chow.-1', 'Lake Chow.-2', 'Corporation Market']);
+  assert.strictEqual(formatBMetrics.curveMode, 'serial');
+  assert.strictEqual(formatBMetrics.hasDateData, false);
+  assert.strictEqual(formatB.meta.warnings['ESD-III'], formatBMetrics.warnings);
+  assert.deepStrictEqual([
+    formatAMetrics.total,
+    formatAMetrics.installed,
+    formatAMetrics.notInstalled,
+    formatAMetrics.duplicates
+  ], [170, 113, 52, 5]);
 
   Object.keys(expectedB).forEach(function (subdivision) {
     const count = statusCounts(formatB.records, subdivision);

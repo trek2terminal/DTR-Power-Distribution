@@ -55,6 +55,14 @@
   opacity:.4;
   text-align:right;
 }
+.dashboard-footer .quality-warning-chip{
+  height:1.8rem;
+  flex:none;
+  padding:0 .7rem;
+  cursor:pointer;
+  letter-spacing:.04em;
+}
+.dashboard-footer #dashboard-footnote{letter-spacing:normal}
 
 .board{
   display:grid;

@@ -20,7 +20,11 @@
   }
 
   function chooseSubdivision(subdivision) {
-    const metrics = Yitran.aggregate.compute(records, subdivision);
+    const metrics = Yitran.aggregate.compute(
+      records,
+      subdivision,
+      parsedReport && parsedReport.meta
+    );
     const previousMetrics = currentMetrics;
     const mountDashboard = function () {
       setScreen('dashboard');

@@ -211,9 +211,9 @@
           <h1 data-label="header.title"></h1>
           <div class="s1" id="header-subdivision-suffix"></div>
           <div class="s2">
-            <span><span data-label="header.dataAsOf"></span> <b id="header-date"></b></span>
+            <span><span id="header-date-label" data-label="header.dataAsOf"></span> <b id="header-date"></b></span>
             <span><span data-label="header.installationRate"></span> <b id="header-installation-rate"></b></span>
-            <span data-label="header.source"></span>
+            <span data-label="header.sourcePrefix"></span> <span data-label="source"></span>
           </div>
         </div>
         <div class="kp card">
@@ -266,11 +266,13 @@
       </aside>
     </main>
     <footer class="dashboard-footer">
-      <span><span data-label="header.footerDataAsOf"></span> <span id="footer-date"></span></span>
+      <span><span id="footer-date-label" data-label="header.footerDataAsOf"></span> <span id="footer-date"></span></span>
       <span aria-hidden="true">&nbsp;|&nbsp;</span>
-      <span data-label="header.source"></span>
+      <span data-label="header.sourcePrefix"></span> <span data-label="source"></span>
       <span aria-hidden="true">&nbsp;|&nbsp;</span>
       <span data-label="landing.footer"></span>
+      <span id="dashboard-footnote" data-label="footerFootnote"></span>
+      <button id="quality-warning-chip" class="chip chip-amber quality-warning-chip" type="button" aria-label="Data quality warnings" hidden></button>
     </footer>
   </div>
   <div class="modal-overlay" id="ov" hidden></div>
