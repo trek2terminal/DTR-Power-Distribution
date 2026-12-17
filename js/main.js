@@ -16,7 +16,7 @@
     if (!entriesRendererLoad) {
       entriesRendererLoad = new Promise(function (resolve, reject) {
         const script = document.createElement('script');
-        script.src = 'js/render-entries.js?v=2';
+        script.src = 'js/render-entries.js?v=3';
         script.onload = function () {
           if (Yitran.ui.openEntries !== openEntries) {
             resolve();

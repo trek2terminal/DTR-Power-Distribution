@@ -943,6 +943,7 @@
   function closeEntries() {
     if (!active) return;
     const context = active;
+    Yitran.motion.hideTooltip();
     active = null;
     cleanupContext(context);
     if (closeTimer) {

@@ -1034,6 +1034,7 @@
   Yitran.motion = {
     countUp: countUp,
     easeOutExpo: cubicBezier('--ease-expo-out'),
+    hideTooltip: hideTooltip,
     isMotionEnabled: motionEnabled,
     setEnabled: setEnabled,
     toggle: function () { setEnabled(!motionEnabled()); },
