@@ -274,11 +274,7 @@
     viewMoreButton.hidden = metrics.total <= 4;
     viewMoreCount.textContent = String(metrics.total);
     viewMoreButton.onclick = function () {
-      if (Yitran.ui && typeof Yitran.ui.openEntries === 'function') {
-        Yitran.ui.openEntries();
-        return;
-      }
-      openEmptyEntriesModal(metrics, viewMoreButton);
+      Yitran.ui.openEntries(metrics, viewMoreButton);
     };
 
     const table = element('table');
@@ -333,57 +329,6 @@
 
     table.append(columns, head, rows);
     body.replaceChildren(table);
-  }
-
-  function openEmptyEntriesModal(metrics, trigger) {
-    const overlay = document.getElementById('ov');
-    if (!overlay) throw new Error('Modal overlay is missing.');
-
-    const dialog = element('section', 'modal card card-live');
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'all-entries-heading');
-    const border = element('span', 'card-live-border');
-    border.setAttribute('aria-hidden', 'true');
-    dialog.appendChild(border);
-
-    const header = element('header', 'modal-header');
-    const heading = element('h2', 'card-title',
-      'ALL ENTRIES (' + metrics.subDivision + ')');
-    heading.id = 'all-entries-heading';
-    heading.setAttribute('data-fit', '');
-    const closeButton = element('button', 'btn btn-icon btn-ghost modal-close', '×');
-    closeButton.type = 'button';
-    closeButton.setAttribute('aria-label', 'Close dialog');
-    header.append(heading, closeButton);
-    dialog.append(header, element('div', 'modal-body'));
-
-    function close() {
-      overlay.removeEventListener('click', closeOnBackdrop);
-      dialog.removeEventListener('keydown', closeOnEscape);
-      Yitran.uiModals.hide();
-      trigger.focus();
-    }
-
-    function closeOnBackdrop(event) {
-      if (event.target === overlay) close();
-    }
-
-    function closeOnEscape(event) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        close();
-      }
-    }
-
-    closeButton.addEventListener('click', close);
-    overlay.addEventListener('click', closeOnBackdrop);
-    dialog.addEventListener('keydown', closeOnEscape);
-    overlay.classList.remove('is-closing');
-    overlay.replaceChildren(dialog);
-    overlay.hidden = false;
-    closeButton.focus();
-    Yitran.fit.run();
   }
 
   function renderLeft(metrics) {

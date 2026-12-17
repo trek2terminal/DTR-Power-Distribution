@@ -42,6 +42,7 @@
   transform:translateY(-.2rem);
   border-color:var(--border-strong);
 }
+.entries-modal:hover{transform:none}
 .btn-primary:hover{
   transform:translate3d(var(--mag-x,0px),calc(var(--mag-y,0px) - .2rem),0);
 }
@@ -182,9 +183,12 @@
 .sp-segment.is-active{filter:brightness(1.25)}
 .map-point{transform-box:fill-box;transform-origin:center;transition:transform var(--d-fast) var(--ease-out)}
 .map-point:hover{transform:scale(1.15)}
+.map-point.is-highlighted{transform:scale(1.7)}
 .map-ping{fill:none;stroke:currentColor;stroke-width:1.2;opacity:0;transform-box:fill-box;transform-origin:center}
 .map-point:hover .map-ping{animation:map-ping var(--d-map-ripple) var(--ease-out) infinite}
+.map-point.is-highlighted .map-ping{animation:map-highlight-ping 3s var(--ease-out) both}
 @keyframes map-ping{from{opacity:.8;transform:scale(.7)}to{opacity:0;transform:scale(2.8)}}
+@keyframes map-highlight-ping{0%{opacity:.95;transform:scale(.7)}100%{opacity:0;transform:scale(4)}}
 
 .upload-progress{
   height:.6rem;
@@ -284,7 +288,8 @@ html[data-motion="off"] .btn:hover,
 html[data-motion="off"] .hero-band:hover{transform:none!important;filter:none!important}
 html[data-motion="off"] .dropzone:active,
 html[data-motion="off"] .choice:active,
-html[data-motion="off"] .map-point:hover{transform:none!important}
+html[data-motion="off"] .map-point:hover,
+html[data-motion="off"] .map-point.is-highlighted{transform:none!important}
 html[data-motion="off"] .motion-scan{display:none!important}
 html[data-motion="off"] #hero animateMotion{display:none!important}
 html[data-motion="off"] .preview-chart-line{stroke-dashoffset:0!important}
@@ -325,7 +330,7 @@ html[data-motion="off"] #hero .hero-warning{opacity:1!important}
   .choice-progress-fill,.upload-progress-fill{transform:scaleX(1)!important}
   .assets-curve-line{stroke-dashoffset:0!important}
   .card:hover,.btn:hover,.btn:active,.dropzone:active,.choice:hover,.choice:active,
-  .cb-column:hover .cb-bar,.map-point:hover{
+  .cb-column:hover .cb-bar,.map-point:hover,.map-point.is-highlighted{
     transform:none!important;
     translate:none!important;
   }

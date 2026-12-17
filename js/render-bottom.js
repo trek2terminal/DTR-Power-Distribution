@@ -4,6 +4,8 @@
   const svgNamespace = 'http://www.w3.org/2000/svg';
   let footprintObserver = null;
   let footprintResizeHandler = null;
+  let highlightedMapPoint = null;
+  let mapHighlightTimer = null;
 
   function labels() {
     return Yitran.config.LABELS;
@@ -307,12 +309,16 @@
       return statusOrder[first.status] - statusOrder[second.status];
     }).forEach(function (point) {
       const isAnomaly = point.status === 'N' || point.status === 'D';
+      const record = point.record;
       const pointGroup = svgElement('g', {
         class: 'map-point',
         'data-status-key': point.status,
         'data-map-x': point.x.toFixed(1),
         'data-map-y': point.y.toFixed(1)
       });
+      if (record.serial != null) {
+        pointGroup.setAttribute('data-map-serial', String(record.serial));
+      }
       if (isAnomaly) {
         pointGroup.appendChild(svgElement('circle', {
           cx: point.x.toFixed(1),
@@ -345,7 +351,6 @@
         'stroke-width': '1',
         'vector-effect': 'non-scaling-stroke'
       });
-      const record = point.record;
       const capacity = record.kva == null
         ? labels().common.notAvailable
         : record.kva + ' ' + labels().common.kva;
@@ -470,8 +475,56 @@
     return refreshPoints;
   }
 
+  function clearMapHighlight() {
+    if (mapHighlightTimer) {
+      root.clearTimeout(mapHighlightTimer);
+      mapHighlightTimer = null;
+    }
+    if (!highlightedMapPoint) return;
+    const point = highlightedMapPoint;
+    highlightedMapPoint = null;
+    point.classList.remove('is-highlighted');
+    if (point.dataset.motionTooltip) {
+      const bounds = point.getBoundingClientRect();
+      point.dispatchEvent(new root.PointerEvent('pointerout', {
+        bubbles: true,
+        clientX: bounds.left + bounds.width / 2,
+        clientY: bounds.top + bounds.height / 2,
+        pointerType: 'mouse',
+        relatedTarget: null
+      }));
+      delete point.dataset.motionTooltip;
+    }
+  }
+
+  function highlightMapPoint(serial) {
+    const points = document.querySelectorAll('#footprint-body .map-point[data-map-serial]');
+    let point = null;
+    for (let index = 0; index < points.length; index++) {
+      if (points[index].dataset.mapSerial === String(serial)) {
+        point = points[index];
+        break;
+      }
+    }
+    if (!point) return;
+    clearMapHighlight();
+    highlightedMapPoint = point;
+    point.classList.add('is-highlighted');
+    point.dataset.motionTooltip = point.dataset.mapTooltip;
+    const bounds = point.getBoundingClientRect();
+    point.dispatchEvent(new root.PointerEvent('pointerover', {
+      bubbles: true,
+      clientX: bounds.left + bounds.width / 2,
+      clientY: bounds.top + bounds.height / 2,
+      pointerType: 'mouse',
+      relatedTarget: null
+    }));
+    mapHighlightTimer = root.setTimeout(clearMapHighlight, 3000);
+  }
+
   function renderFootprint(metrics) {
     const body = document.getElementById('footprint-body');
+    clearMapHighlight();
     if (footprintObserver) footprintObserver.disconnect();
     if (footprintResizeHandler) root.removeEventListener('resize', footprintResizeHandler);
     footprintObserver = null;
@@ -524,5 +577,6 @@
   }
 
   Yitran.render = Yitran.render || {};
+  renderBottom.highlight = highlightMapPoint;
   Yitran.render.bottom = renderBottom;
 })(window);

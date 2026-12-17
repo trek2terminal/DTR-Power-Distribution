@@ -25,6 +25,7 @@
       subdivision,
       parsedReport && parsedReport.meta
     );
+    metrics.reportMeta = parsedReport && parsedReport.meta;
     const previousMetrics = currentMetrics;
     const mountDashboard = function () {
       setScreen('dashboard');
