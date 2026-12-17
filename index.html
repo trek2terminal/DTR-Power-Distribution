@@ -236,7 +236,14 @@
           <div class="panel-body" id="reasons-body"></div>
         </section>
         <section class="card panel" id="recent">
-          <h3 class="card-title" data-fit><span data-label="panels.recent"></span> (<span data-bind="subdivision" id="recent-subdivision"></span>)</h3>
+          <div class="recent-header">
+            <h3 class="card-title" data-fit><span data-label="panels.recent"></span> (<span data-bind="subdivision" id="recent-subdivision"></span>)</h3>
+            <button id="recent-view-more" class="btn btn-ghost recent-view-more" type="button" aria-label="View all entries" title="View all entries" data-motion-tooltip="View all entries" hidden>
+              <span class="recent-view-more-label">VIEW MORE</span>
+              <span id="recent-view-more-count" class="chip chip-cyan recent-view-more-count"></span>
+              <span class="recent-view-more-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
           <div class="panel-body" id="recent-body"></div>
         </section>
       </aside>
