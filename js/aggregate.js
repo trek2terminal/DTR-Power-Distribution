@@ -12,10 +12,6 @@
     return counts;
   }
 
-  function normaliseName(name) {
-    return String(name == null ? '' : name).toLowerCase().replace(/[^a-z0-9]/g, '');
-  }
-
   function isValidDate(value) {
     return value instanceof Date && Number.isFinite(value.getTime());
   }
@@ -67,20 +63,10 @@
     const selected = records.filter(function (record) {
       return normaliseSubdivision(record.sd) === selectedSubdivision;
     });
-    const nameCounts = countBy(selected.filter(function (record) {
-      return normaliseName(record.name) !== '';
-    }), function (record) {
-      return normaliseName(record.name);
-    });
     const rows = selected.map(function (record) {
-      const nameKey = normaliseName(record.name);
-      const notInstalled = !record.done;
-      const isDuplicate = notInstalled && (
-        /duplicate/i.test(String(record.reason || '') + ' ' + String(record.rem || '')) ||
-        (nameKey !== '' && nameCounts[nameKey] > 1)
-      );
       return Object.assign({}, record, {
-        status: record.done ? 'I' : (isDuplicate ? 'D' : 'N')
+        status: record.status === 'installed' ? 'I' :
+          (record.status === 'duplicate' ? 'D' : 'N')
       });
     });
     const installedRecords = rows.filter(function (record) { return record.status === 'I'; });

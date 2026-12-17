@@ -343,7 +343,7 @@
         groups.set(subdivision, group);
       }
       group.count++;
-      if (record.done) group.installed++;
+      if (record.status === 'installed') group.installed++;
     });
     return Array.from(groups.values()).sort(function (first, second) {
       return Yitran.config.compareSubdivisions(first.name, second.name);
@@ -388,7 +388,9 @@
     return choice;
   }
 
-  function showSubdivision(records, onChoose) {
+  function showSubdivision(parsed, onChoose) {
+    const records = parsed.records;
+    const meta = parsed.meta;
     const dialog = makeElement('section', 'modal card card-live subdivision-modal');
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
@@ -397,6 +399,14 @@
     dialog.appendChild(makeHeader(labels().modal.selectSubdivision, 'subdivision-heading', true));
 
     const body = makeElement('div', 'modal-body');
+    const reportSummary = meta.format === 'B'
+      ? 'DT-WISE REPORT • ' + meta.sheets.length + ' SHEETS • ' +
+        records.length.toLocaleString('en-IN') + ' RECORDS'
+      : 'INSTALLATION DETAILS • ' + records.length.toLocaleString('en-IN') + ' RECORDS';
+    body.appendChild(makeElement('span', 'chip chip-cyan modal-count', reportSummary));
+    if (meta.warnings.length) {
+      body.appendChild(makeElement('p', 'modal-subtitle', meta.warnings.join(' • ')));
+    }
     body.appendChild(makeElement('div', 'chip chip-cyan modal-count',
       Yitran.config.formatLabel(labels().modal.subdivisionCount, { count: records.length })));
     body.appendChild(makeElement('p', 'modal-subtitle', labels().modal.subdivisionHint));

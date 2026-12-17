@@ -2,6 +2,7 @@
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
   let records = [];
+  let parsedReport = null;
   let currentMetrics = null;
 
   function setScreen(screen) {
@@ -33,14 +34,15 @@
   }
 
   function openSubdivisionPicker() {
-    Yitran.uiModals.showSubdivision(records, chooseSubdivision);
+    Yitran.uiModals.showSubdivision(parsedReport, chooseSubdivision);
   }
 
   function handleFile(file) {
     Yitran.uiModals.showError('');
-    Yitran.parser.parseFile(file).then(function (parsedRecords) {
+    Yitran.parser.parseFile(file).then(function (parsed) {
       return Yitran.uiModals.completeUpload().then(function () {
-        records = parsedRecords;
+        parsedReport = parsed;
+        records = parsed.records;
         openSubdivisionPicker();
       });
     }).catch(function (error) {

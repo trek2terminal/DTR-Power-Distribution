@@ -149,39 +149,43 @@
       unsupportedFile: 'Unsupported file type. Please choose an .xlsx, .xls, or .csv file.',
       emptyFile: 'The selected file is empty. Upload a report with a header row and data rows.',
       noWorksheets: 'The selected workbook has no worksheets.',
-      emptyWorksheet: 'The first worksheet is empty.',
+      emptyWorksheet: 'The workbook contains no worksheet data.',
       unreadableWorkbook: 'Unable to read the workbook. Check that the selected file is a valid Excel or CSV report.',
       unreadableFile: 'Unable to read the selected file.',
       cancelledRead: 'Reading the selected file was cancelled.',
       unreadableWorksheet: 'The selected worksheet could not be read.',
       missingColumns: 'Missing required columns: {columns}.',
-      noDataRows: 'The first worksheet has headers but no data rows.',
+      noDataRows: 'The report has headers but no data rows.',
       noSubdivisionRows: 'No data rows with a Sub-Division value were found.'
     }
   };
-  const aliases = {
-    subdivision: ['subdivision', 'subdivisionname', 'subdivisioncode'],
-    installationstatus: ['installationstatus'],
-    dtrname: ['dtrname', 'transformername', 'distributiontransformername'],
-    capacity: ['capacity', 'kva', 'ratedcapacity', 'transformercapacity'],
+  const COLUMN_ALIASES = {
+    subDivision: ['subdivision', 'subdiv', 'sd'],
+    name: ['dtrname', 'dtname', 'dtr', 'transformername', 'location'],
+    capacity: ['dtcapacity', 'capacity', 'dtrcapacity', 'capacitykva', 'kva'],
+    status: ['installationstatus', 'status'],
     reason: ['reason'],
     remarks: ['remarks', 'remark'],
-    dculatitude: ['dculatitude', 'latitude', 'lat'],
-    dculongitude: ['dculongitude', 'longitude', 'lon', 'lng'],
-    installationdate: [
-      'installationdatetime',
-      'installationdateandtime',
-      'installationdate',
-      'dateofinstallation'
-    ]
+    lat: ['dculatitude', 'dtrlatitude', 'latitude', 'lat'],
+    lon: ['dculongitude', 'dtrlongitude', 'longitude', 'lon', 'lng', 'long'],
+    date: ['installationdatetime', 'installationdate', 'datetime', 'date'],
+    serial: ['slno', 'sno', 'serialno', 'srno']
   };
 
   function normaliseColumnName(value) {
-    return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return String(value == null ? '' : value).toLowerCase().replace(/[^a-z0-9]/g, '');
   }
 
   function normaliseSubdivision(value) {
     return String(value || '').trim().replace(/\s+/g, ' ').toUpperCase();
+  }
+
+  function normaliseStatus(value) {
+    const raw = String(value == null ? '' : value).trim();
+    if (/duplicate/i.test(raw)) return 'duplicate';
+    if (/not\s*(installed|possible)|pending|cancel/i.test(raw)) return 'notInstalled';
+    if (/done|installed|complete/i.test(raw)) return 'installed';
+    return 'notInstalled';
   }
 
   function compareSubdivisions(first, second) {
@@ -214,11 +218,13 @@
   Yitran.config = {
     LABELS: LABELS,
     colors: colors,
-    aliases: aliases,
+    COLUMN_ALIASES: COLUMN_ALIASES,
+    aliases: COLUMN_ALIASES,
     shortenReason: shortenReason,
     formatNumber: formatNumber,
     formatLabel: formatLabel,
     normaliseColumnName: normaliseColumnName,
+    normaliseStatus: normaliseStatus,
     normaliseSubdivision: normaliseSubdivision,
     compareSubdivisions: compareSubdivisions
   };
