@@ -305,10 +305,19 @@
 
   function addMapPoints(svg, points, colors, dotRadius) {
     const statusOrder = { I: 0, D: 1, N: 2 };
+    const idlePingLimit = 18;
+    const anomalyCount = points.filter(function (point) {
+      return point.status === 'N' || point.status === 'D';
+    }).length;
+    const idlePingInterval = Math.max(1, Math.ceil(anomalyCount / idlePingLimit));
+    let anomalyIndex = 0;
     points.slice().sort(function (first, second) {
       return statusOrder[first.status] - statusOrder[second.status];
     }).forEach(function (point) {
       const isAnomaly = point.status === 'N' || point.status === 'D';
+      const currentAnomalyIndex = isAnomaly ? anomalyIndex++ : -1;
+      const hasIdlePing = isAnomaly &&
+        currentAnomalyIndex % idlePingInterval === 0;
       const record = point.record;
       const pointGroup = svgElement('g', {
         class: 'map-point',
@@ -320,26 +329,28 @@
         pointGroup.setAttribute('data-map-serial', String(record.serial));
       }
       if (isAnomaly) {
-        pointGroup.appendChild(svgElement('circle', {
+        const anomalyGlow = {
           cx: point.x.toFixed(1),
           cy: point.y.toFixed(1),
           r: (dotRadius * 2).toFixed(2),
           fill: colors[point.status],
-          'fill-opacity': '.24',
-          filter: 'url(#map-glow)'
-        }));
+          'fill-opacity': '.24'
+        };
+        if (hasIdlePing) anomalyGlow.filter = 'url(#map-glow)';
+        pointGroup.appendChild(svgElement('circle', anomalyGlow));
       }
       const ping = svgElement('circle', {
-        class: 'map-ping' + (isAnomaly ? ' is-idle' : ''),
+        class: 'map-ping' + (hasIdlePing ? ' is-idle' : ''),
         cx: point.x.toFixed(1),
         cy: point.y.toFixed(1),
         r: (dotRadius * 1.8).toFixed(2),
         color: colors[point.status]
       });
-      if (isAnomaly) {
+      if (hasIdlePing) {
         const start = tokenMilliseconds('--d-map-idle-ping-start');
         const stagger = tokenMilliseconds('--d-map-idle-ping-stagger');
-        ping.style.animationDelay = start + point.index % 6 * stagger + 'ms';
+        const pulseIndex = Math.floor(currentAnomalyIndex / idlePingInterval);
+        ping.style.animationDelay = start + pulseIndex % 6 * stagger + 'ms';
       }
       const dot = svgElement('circle', {
         class: 'map-point-dot',

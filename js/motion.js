@@ -4,6 +4,7 @@
   const doc = root.document;
   const html = doc.documentElement;
   const counterJobs = new Map();
+  const backgroundArt = Array.from(doc.querySelectorAll('.bg-art-left,.bg-art-right'));
   const numberFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
   const percentFormat = new Intl.NumberFormat('en-IN', {
     minimumFractionDigits: 1,
@@ -13,6 +14,7 @@
   let pointerFrame = 0;
   let pointerPosition = null;
   let spotlightCard = null;
+  let magneticButton = null;
   let tooltipTarget = null;
   let tooltip = null;
   let pausedAt = 0;
@@ -913,24 +915,26 @@
     }
 
     const magnetic = target && target.closest('.btn-primary');
-    doc.querySelectorAll('.btn-primary').forEach(function (button) {
-      if (button !== magnetic) {
-        button.style.removeProperty('--mag-x');
-        button.style.removeProperty('--mag-y');
-      }
-    });
+    if (magneticButton && magneticButton !== magnetic) {
+      magneticButton.style.removeProperty('--mag-x');
+      magneticButton.style.removeProperty('--mag-y');
+    }
+    magneticButton = magnetic;
     if (magnetic && event.pointerType !== 'touch') {
       const bounds = magnetic.getBoundingClientRect();
       const x = ((event.clientX - bounds.left) / bounds.width - .5) * 8;
       const y = ((event.clientY - bounds.top) / bounds.height - .5) * 8;
       magnetic.style.setProperty('--mag-x', x + 'px');
       magnetic.style.setProperty('--mag-y', y + 'px');
+    } else if (magnetic) {
+      magnetic.style.removeProperty('--mag-x');
+      magnetic.style.removeProperty('--mag-y');
     }
     if (tooltipTarget) positionTooltip(event.clientX, event.clientY);
 
     const offsetX = (event.clientX / root.innerWidth - .5) * -16;
     const offsetY = (event.clientY / root.innerHeight - .5) * -16;
-    doc.querySelectorAll('.bg-art-left,.bg-art-right').forEach(function (tower) {
+    backgroundArt.forEach(function (tower) {
       tower.style.setProperty('--pointer-x', offsetX + 'px');
       tower.style.setProperty('--pointer-y', offsetY + 'px');
     });
