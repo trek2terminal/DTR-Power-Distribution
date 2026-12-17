@@ -1,9 +1,47 @@
 /* Connects upload, subdivision selection, aggregation, and dashboard rendering. */
 (function (root) {
   const Yitran = root.Yitran = root.Yitran || {};
+  Yitran.ui = Yitran.ui || {};
   let records = [];
   let parsedReport = null;
   let currentMetrics = null;
+  let entriesRendererLoad = null;
+
+  function openEntries(metrics, trigger) {
+    if (Yitran.ui.openEntries !== openEntries) {
+      Yitran.ui.openEntries(metrics, trigger);
+      return;
+    }
+
+    if (!entriesRendererLoad) {
+      entriesRendererLoad = new Promise(function (resolve, reject) {
+        const script = document.createElement('script');
+        script.src = 'js/render-entries.js?v=2';
+        script.onload = function () {
+          if (Yitran.ui.openEntries !== openEntries) {
+            resolve();
+          } else {
+            entriesRendererLoad = null;
+            reject(new Error('The All Entries renderer did not initialize.'));
+          }
+        };
+        script.onerror = function () {
+          entriesRendererLoad = null;
+          reject(new Error('Unable to load the All Entries renderer.'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    entriesRendererLoad.then(function () {
+      Yitran.ui.openEntries(metrics, trigger);
+    }).catch(function (error) {
+      Yitran.uiModals.showToast(
+        'Unable to open All Entries: ' + String(error.message || error),
+        'red'
+      );
+    });
+  }
 
   function setScreen(screen) {
     document.documentElement.dataset.screen = screen;
@@ -137,6 +175,7 @@
   }
 
   setScreen('landing');
+  Yitran.ui.openEntries = openEntries;
   applyStaticLabels();
   Yitran.uiModals.init({ onFile: handleFile, showUploadOnInit: false });
   bindLandingActions();

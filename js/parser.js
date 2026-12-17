@@ -6,6 +6,7 @@
     { field: 'name', label: labels.columns.dtrName },
     { field: 'status', label: labels.columns.installationStatus }
   ];
+  let spreadsheetLoad = null;
 
   function normaliseColumnName(value) {
     return Yitran.config.normaliseColumnName(value);
@@ -78,6 +79,30 @@
     if (file.size === 0) throw new Error(labels.errors.emptyFile);
   }
 
+  function loadSpreadsheetLibrary() {
+    if (root.XLSX) return Promise.resolve();
+    if (spreadsheetLoad) return spreadsheetLoad;
+
+    spreadsheetLoad = new Promise(function (resolve, reject) {
+      const script = root.document.createElement('script');
+      script.src = 'js/lib/xlsx.mini.min.js';
+      script.onload = function () {
+        if (root.XLSX) {
+          resolve();
+        } else {
+          spreadsheetLoad = null;
+          reject(new Error('The local spreadsheet library did not initialize.'));
+        }
+      };
+      script.onerror = function () {
+        spreadsheetLoad = null;
+        reject(new Error('Unable to load the local spreadsheet library.'));
+      };
+      root.document.head.appendChild(script);
+    });
+    return spreadsheetLoad;
+  }
+
   function readWorkbook(file) {
     try {
       validateFile(file);
@@ -85,49 +110,51 @@
       return Promise.reject(error);
     }
 
-    return new Promise(function (resolve, reject) {
-      const reader = new FileReader();
-      reader.onload = function (event) {
-        try {
-          const workbook = XLSX.read(event.target.result, {
-            type: 'array',
-            dense: true,
-            cellDates: true
-          });
-          if (!workbook.SheetNames || !workbook.SheetNames.length) {
-            reject(new Error(labels.errors.noWorksheets));
-            return;
-          }
-          const sheets = workbook.SheetNames.map(function (name) {
-            const worksheet = workbook.Sheets[name];
-            if (!worksheet) {
-              return { name: name, rows: [] };
+    return loadSpreadsheetLibrary().then(function () {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          try {
+            const workbook = XLSX.read(event.target.result, {
+              type: 'array',
+              dense: true,
+              cellDates: true
+            });
+            if (!workbook.SheetNames || !workbook.SheetNames.length) {
+              reject(new Error(labels.errors.noWorksheets));
+              return;
             }
-            return {
-              name: name,
-              rows: XLSX.utils.sheet_to_json(worksheet, {
-                header: 1,
-                defval: '',
-                raw: true
-              })
-            };
-          });
-          resolve({
-            sheets: sheets,
-            fileDate: new Date(file.lastModified),
-            fileName: file.name
-          });
-        } catch (error) {
-          reject(new Error(labels.errors.unreadableWorkbook));
-        }
-      };
-      reader.onerror = function () {
-        reject(reader.error || new Error(labels.errors.unreadableFile));
-      };
-      reader.onabort = function () {
-        reject(new Error(labels.errors.cancelledRead));
-      };
-      reader.readAsArrayBuffer(file);
+            const sheets = workbook.SheetNames.map(function (name) {
+              const worksheet = workbook.Sheets[name];
+              if (!worksheet) {
+                return { name: name, rows: [] };
+              }
+              return {
+                name: name,
+                rows: XLSX.utils.sheet_to_json(worksheet, {
+                  header: 1,
+                  defval: '',
+                  raw: true
+                })
+              };
+            });
+            resolve({
+              sheets: sheets,
+              fileDate: new Date(file.lastModified),
+              fileName: file.name
+            });
+          } catch (error) {
+            reject(new Error(labels.errors.unreadableWorkbook));
+          }
+        };
+        reader.onerror = function () {
+          reject(reader.error || new Error(labels.errors.unreadableFile));
+        };
+        reader.onabort = function () {
+          reject(new Error(labels.errors.cancelledRead));
+        };
+        reader.readAsArrayBuffer(file);
+      });
     });
   }
 

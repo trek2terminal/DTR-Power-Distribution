@@ -508,6 +508,7 @@
     completeUpload: completeUpload,
     init: init,
     showError: showError,
+    showToast: showToast,
     showSubdivision: showSubdivision,
     showUpload: showUpload,
     hide: hide

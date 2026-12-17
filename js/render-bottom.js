@@ -414,6 +414,8 @@
     let activePoint = null;
     let tooltipActive = false;
     let mapPoints = [];
+    let pointerFrame = 0;
+    let pendingPointerEvent = null;
 
     function refreshPoints() {
       mapPoints = Array.from(svg.querySelectorAll('.map-point')).map(function (point) {
@@ -436,6 +438,9 @@
     }
 
     function clearActivePoint(event) {
+      if (pointerFrame) root.cancelAnimationFrame(pointerFrame);
+      pointerFrame = 0;
+      pendingPointerEvent = null;
       if (activePoint) activePoint.classList.remove('is-hit');
       activePoint = null;
       if (tooltipActive) {
@@ -445,7 +450,7 @@
       }
     }
 
-    svg.addEventListener('pointermove', function (event) {
+    function processPointerMove(event) {
       const matrix = svg.getScreenCTM();
       if (!matrix) return;
       const pointer = svg.createSVGPoint();
@@ -480,7 +485,18 @@
       svg.dataset.motionTooltip = nextPoint.dataset.mapTooltip;
       dispatchTooltipEvent('pointerover', event, null);
       tooltipActive = true;
-    });
+    }
+
+    svg.addEventListener('pointermove', function (event) {
+      pendingPointerEvent = event;
+      if (pointerFrame) return;
+      pointerFrame = root.requestAnimationFrame(function () {
+        pointerFrame = 0;
+        const latestEvent = pendingPointerEvent;
+        pendingPointerEvent = null;
+        if (latestEvent) processPointerMove(latestEvent);
+      });
+    }, { passive: true });
     svg.addEventListener('pointerleave', clearActivePoint);
     container.addEventListener('pointerleave', clearActivePoint);
     return refreshPoints;
