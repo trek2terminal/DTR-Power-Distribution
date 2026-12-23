@@ -9,10 +9,17 @@ A professional, responsive dashboard for analysing Distribution Transformer (DT/
 
 The application is fully static and framework-free. Reports are parsed locally in the browser; there is no backend, database, login requirement, API integration, or report upload.
 
+## Live Demo
+
+The live application is hosted on GitHub Pages:
+
+**[Open the Yitran DTR Power Distribution Dashboard](https://trek2terminal.github.io/DTR-Power-Distribution/)**
+
 ---
 
 ## Table of Contents
 
+- [Live Demo](#live-demo)
 - [Key Capabilities](#key-capabilities)
 - [How the Application Works](#how-the-application-works)
 - [Dashboard Overview](#dashboard-overview)
