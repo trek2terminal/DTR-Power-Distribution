@@ -173,7 +173,17 @@
               <strong data-label="landing.dropHeading"></strong>
               <span class="drop-instruction" data-label="landing.dropInstruction"></span>
               <span class="file-types" data-label="landing.fileTypes"></span>
-              <span class="btn btn-primary landing-browse-visual"><span data-label="landing.browseFile"></span></span>
+              <div class="landing-upload-actions">
+                <button class="btn btn-primary landing-browse-visual" type="button" data-action="browse-file">
+                  <span data-label="landing.browseFile"></span>
+                </button>
+                <button class="btn btn-ghost landing-demo-button" type="button" data-action="view-demo" data-label-aria="landing.viewDemo">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M8 5.5v13l10-6.5-10-6.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  </svg>
+                  <span data-label="landing.viewDemo"></span>
+                </button>
+              </div>
             </div>
           </div>
           <p class="landing-privacy">

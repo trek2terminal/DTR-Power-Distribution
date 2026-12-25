@@ -40,6 +40,9 @@
       dropInstruction: 'Drop a report here or choose one from your computer',
       fileTypes: '.XLSX / .XLS / .CSV',
       browseFile: 'Browse file',
+      viewDemo: 'View demo',
+      demoLoading: 'Loading demo...',
+      demoLoadError: 'Unable to load the demo report.',
       privacyNote: 'Processed entirely in your browser. Nothing is uploaded.',
       footer: 'BETTER INSIGHTS | SMARTER DECISIONS | GREATER IMPACT'
     },

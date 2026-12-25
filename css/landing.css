@@ -183,7 +183,28 @@ body[data-screen="landing"] .bgl .bg-art-transformer{
 .landing-dropzone>strong{color:var(--text);font:700 var(--fs-lg) var(--font-display)}
 .drop-instruction{max-width:31rem;color:var(--text-dim);font-size:var(--fs-sm);line-height:1.45}
 .file-types{color:var(--text-mute);font:500 var(--fs-micro) var(--font-mono);letter-spacing:.08em}
-.landing-browse-visual{min-width:9rem;margin-top:var(--s-3);pointer-events:none}
+.landing-upload-actions{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--s-2);
+  margin-top:var(--s-3);
+}
+.landing-browse-visual{min-width:9rem}
+.landing-demo-button{
+  display:inline-flex;
+  min-width:9.5rem;
+  align-items:center;
+  justify-content:center;
+  gap:.6rem;
+  border-color:var(--cyan) !important;
+  color:var(--cyan) !important;
+}
+.landing-demo-button svg{width:1.6rem;height:1.6rem;flex:none}
+.landing-demo-button:disabled{
+  cursor:wait;
+  opacity:.65;
+}
 .landing-privacy{
   display:flex;
   align-items:center;
@@ -248,6 +269,8 @@ body[data-screen="landing"] .bgl .bg-art-transformer{
   .landing-card-heading{align-items:flex-start}
   .landing-card-heading h2{max-width:18rem;font-size:var(--fs-lg)}
   .landing-dropzone{min-height:17rem;padding:var(--s-3)}
+  .landing-upload-actions{width:100%;flex-direction:column}
+  .landing-upload-actions .btn{width:min(100%,22rem)}
   .landing-privacy{align-items:flex-start}
 }
 @media(min-width:561px) and (max-width:700px){

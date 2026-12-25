@@ -93,6 +93,46 @@
     });
   }
 
+  function startDemo(button) {
+    if (button.disabled) return;
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    button.querySelector('span').textContent = Yitran.config.LABELS.landing.demoLoading;
+
+    fetch('assets/demo-report.csv?v=1', { cache: 'no-store' })
+      .then(function (response) {
+        if (!response.ok) throw new Error(Yitran.config.LABELS.landing.demoLoadError);
+        return response.text();
+      })
+      .then(function (text) {
+        const file = new File([text], 'Yitran-Demo-Report.csv', {
+          type: 'text/csv',
+          lastModified: Date.now()
+        });
+        return Yitran.parser.parseFile(file);
+      })
+      .then(function (parsed) {
+        parsedReport = parsed;
+        records = parsed.records;
+        const preferred = 'AGARTALA SECTOR';
+        const subdivision = parsed.subDivisions.indexOf(preferred) !== -1
+          ? preferred
+          : parsed.subDivisions[0];
+        if (!subdivision) throw new Error(Yitran.config.LABELS.landing.demoLoadError);
+        chooseSubdivision(subdivision);
+      })
+      .catch(function (error) {
+        Yitran.uiModals.showToast(
+          String(error.message || Yitran.config.LABELS.landing.demoLoadError),
+          'red'
+        );
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        button.querySelector('span').textContent = originalLabel;
+      });
+  }
+
   function bindDashboardActions() {
     document.addEventListener('click', function (event) {
       const button = event.target.closest('[data-action]');
@@ -115,6 +155,22 @@
       button.addEventListener('click', openFilePicker);
     });
 
+    const browseButton = landing.querySelector('[data-action="browse-file"]');
+    if (browseButton) {
+      browseButton.addEventListener('click', function (event) {
+        event.stopPropagation();
+        openFilePicker();
+      });
+    }
+
+    const demoButton = landing.querySelector('[data-action="view-demo"]');
+    if (demoButton) {
+      demoButton.addEventListener('click', function (event) {
+        event.stopPropagation();
+        startDemo(demoButton);
+      });
+    }
+
     fileInput.addEventListener('change', function () {
       const file = fileInput.files[0];
       fileInput.value = '';
@@ -125,6 +181,7 @@
       openFilePicker();
     });
     dropZone.addEventListener('keydown', function (event) {
+      if (event.target !== dropZone) return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         openFilePicker();
