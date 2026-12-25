@@ -12,6 +12,7 @@
 #dashboard[hidden]{display:none}
 .hd{flex:0 0 auto;padding:0 3.5rem var(--s-2)}
 .appbar.dashboard-appbar{padding:0;border-bottom-color:var(--border);background:transparent}
+#dashboard-back-landing[hidden]{display:none}
 .dashboard-appbar .appbar-breadcrumb .chip{max-width:22rem;overflow:visible}
 .dashboard-summary{
   display:flex;

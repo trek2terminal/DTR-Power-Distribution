@@ -27,6 +27,21 @@
 .bgl .bg-art-left,.bgl .bg-art-right{
   animation:tower-drift var(--d-tower-drift) var(--ease-in-out) infinite alternate;
 }
+body[data-screen="dashboard"] .bgl .bg-glow,
+body[data-screen="dashboard"] .bgl .bg-art-left,
+body[data-screen="dashboard"] .bgl .bg-art-right,
+body[data-screen="dashboard"] .bgl .bg-art-transformer{
+  animation:none;
+  filter:none;
+}
+body[data-screen="dashboard"] .logo,
+body[data-screen="dashboard"] .hero-orbit,
+body[data-screen="dashboard"] .hero-node-pulse,
+body[data-screen="dashboard"] .hero-sphere-highlight,
+body[data-screen="dashboard"] .hero-warning,
+body[data-screen="dashboard"] .preview-chart-dot{
+  animation:none;
+}
 @keyframes tower-drift{
   from{transform:translate3d(var(--pointer-x,0px),calc(var(--pointer-y,0px) - .2rem),0)}
   to{transform:translate3d(var(--pointer-x,0px),calc(var(--pointer-y,0px) + .2rem),0)}

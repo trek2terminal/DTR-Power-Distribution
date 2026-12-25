@@ -41,6 +41,7 @@
       fileTypes: '.XLSX / .XLS / .CSV',
       browseFile: 'Browse file',
       viewDemo: 'View demo',
+      backToLanding: 'Back to landing',
       demoLoading: 'Loading demo...',
       demoLoadError: 'Unable to load the demo report.',
       privacyNote: 'Processed entirely in your browser. Nothing is uploaded.',

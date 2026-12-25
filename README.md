@@ -17,9 +17,27 @@ The live application is hosted on GitHub Pages:
 
 ---
 
+## Try the Built-In Demo
+
+The landing page includes a **View demo** button next to **Browse file**. It loads a bundled sample report and opens the complete dashboard immediately, with no file upload or account required.
+
+The demo contains:
+
+- 92 diverse transformer records
+- Installed, not-installed, pending, and duplicate statuses
+- Capacity values from 25 kVA to 1250 kVA
+- Installation dates spanning 2025–2026
+- Multiple pending reasons and GPS coordinates
+- A 92-entry All Entries view
+
+While viewing the demo, a **Back to landing** button appears in the dashboard app bar. It clears the demo data from the current session and returns to the landing page.
+
+The demo report is stored at [assets/demo-report.csv](assets/demo-report.csv). It is loaded locally by the browser and is not uploaded anywhere.
+
 ## Table of Contents
 
 - [Live Demo](#live-demo)
+- [Try the Built-In Demo](#try-the-built-in-demo)
 - [Key Capabilities](#key-capabilities)
 - [How the Application Works](#how-the-application-works)
 - [Dashboard Overview](#dashboard-overview)
@@ -38,6 +56,7 @@ The live application is hosted on GitHub Pages:
 
 ## Key Capabilities
 
+- Explore the complete dashboard instantly with the bundled **View demo** action.
 - Upload `.xlsx`, `.xls`, or `.csv` reports through the file picker or drag-and-drop.
 - Read every worksheet in a workbook and automatically skip sheets that do not contain report headers.
 - Detect and support multiple DCU installation report layouts.
@@ -50,20 +69,23 @@ The live application is hosted on GitHub Pages:
 - Review recent entries or open a searchable, filterable, sortable **All Entries** view.
 - Highlight an entry on the map from the All Entries modal.
 - Detect unusual capacity values, unknown statuses, missing coordinates, and missing installed capacity.
-- Provide animated counters, charts, modal transitions, tooltips, and reduced-motion support.
+- Provide animated counters, charts, modal transitions, tooltips, low-motion demo rendering, and reduced-motion support.
+- Return from a demo dashboard to the landing page from the dashboard app bar.
 - Run entirely from local files after the project is downloaded.
 
 ## How the Application Works
 
-1. The user opens the landing page and chooses or drops a report.
-2. The parser validates the file extension and file size.
-3. SheetJS loads locally from `js/lib/xlsx.mini.min.js` and reads the workbook.
-4. The parser searches for a usable header row in every worksheet.
-5. Recognised column aliases are mapped to internal record fields.
-6. Rows are normalised into DT records containing subdivision, name, status, capacity, reason, GPS coordinates, date, and serial number.
-7. The sub-division selector shows the available subdivisions and their installation percentages.
-8. Selecting a subdivision aggregates the relevant records and renders all dashboard panels.
-9. Changing sub-division or uploading a new report starts the same analysis flow again.
+1. The user opens the landing page and chooses the built-in demo or drops/chooses a report.
+2. The demo or uploaded file is passed to the same browser-side parsing pipeline.
+3. The parser validates the file extension and file size.
+4. SheetJS loads locally from `js/lib/xlsx.mini.min.js` and reads the workbook or CSV.
+5. The parser searches for a usable header row in every worksheet.
+6. Recognised column aliases are mapped to internal record fields.
+7. Rows are normalised into DT records containing subdivision, name, status, capacity, reason, GPS coordinates, date, and serial number.
+8. The sub-division selector shows the available subdivisions and their installation percentages.
+9. Selecting a subdivision aggregates the relevant records and renders all dashboard panels.
+10. Demo mode enables low-motion rendering and exposes **Back to landing**; uploaded reports retain normal motion behaviour.
+11. Changing sub-division or uploading a new report starts the same analysis flow again.
 
 No report data is sent to a server or persisted by the application.
 
@@ -217,6 +239,7 @@ For Format A records, the parser can promote a not-installed row to **Duplicate*
 - Files stay inside the current browser session.
 - No report or derived analytics are uploaded to an external service.
 - The application does not use cookies or browser storage for report data.
+- Only the motion preference is stored locally in browser storage.
 - Workbook parsing uses a local, bundled SheetJS distribution.
 - Reopening or refreshing the page clears the in-memory report.
 - Duplicate and capacity calculations are derived from the imported rows only.
@@ -249,13 +272,14 @@ Then open `http://localhost:8080`.
 ### Use the Dashboard
 
 1. Open the landing page.
-2. Click **Upload file** or drop a report onto the upload area.
-3. Wait for parsing to complete.
-4. Select a sub-division.
+2. Click **View demo** to open the bundled sample dashboard, or click **Upload file** and drop a report onto the upload area.
+3. Wait for demo loading or report parsing to complete.
+4. Select a sub-division for uploaded reports.
 5. Review the dashboard panels.
 6. Use **View More** for paginated, searchable records.
 7. Use **Change Sub-Division** to switch the active analysis.
 8. Use **Upload New File** to replace the current report.
+9. Use **Back to landing** to leave the demo and return to the landing page.
 
 ## Project Structure
 
@@ -265,6 +289,7 @@ DTR-Power-Distribution/
 ├── assets/
 │   ├── favicon.svg
 │   ├── yitran-logo.png
+│   ├── demo-report.csv         # Bundled 92-record demonstration dataset
 │   └── fonts/                 # Locally bundled fonts and licences
 ├── css/
 │   ├── base.css               # Global base styles
@@ -371,6 +396,7 @@ Editable areas include:
 - Supports keyboard navigation in sub-division and All Entries dialogs.
 - Uses semantic buttons, dialog roles, labels, live regions, and SVG accessible names.
 - Provides visible hover/focus states and motion-reduced alternatives.
+- Uses low-motion rendering for the built-in demo and disables expensive background/pointer effects while the demo dashboard is active.
 - Animated SVG and counter effects pause or disable when the document is hidden.
 - `prefers-reduced-motion: reduce` disables motion where supported.
 - Responsive CSS adjusts the landing, dashboard, charts, tables, and dialogs.

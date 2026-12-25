@@ -901,6 +901,11 @@
     pointerFrame = 0;
     if (!pointerPosition || !motionEnabled()) return;
     const event = pointerPosition;
+    const dashboard = doc.getElementById('dashboard');
+    if (dashboard && !dashboard.hidden) {
+      if (tooltipTarget) positionTooltip(event.clientX, event.clientY);
+      return;
+    }
     const target = event.target;
     const card = target && target.closest('.card');
     if (spotlightCard && spotlightCard !== card) {
