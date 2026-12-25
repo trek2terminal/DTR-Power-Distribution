@@ -6,7 +6,6 @@
   let parsedReport = null;
   let currentMetrics = null;
   let entriesRendererLoad = null;
-  let isDemoSession = false;
 
   function openEntries(metrics, trigger) {
     if (Yitran.ui.openEntries !== openEntries) {
@@ -82,7 +81,6 @@
   }
 
   function handleFile(file) {
-    isDemoSession = false;
     document.getElementById('dashboard-back-landing').hidden = true;
     Yitran.uiModals.showError('');
     Yitran.parser.parseFile(file).then(function (parsed) {
@@ -102,8 +100,6 @@
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     button.querySelector('span').textContent = Yitran.config.LABELS.landing.demoLoading;
-    Yitran.motion.setEnabled(false, false);
-    isDemoSession = true;
 
     fetch('assets/demo-report.csv?v=1', { cache: 'no-store' })
       .then(function (response) {
@@ -136,15 +132,11 @@
         button.disabled = false;
         button.removeAttribute('aria-busy');
         button.querySelector('span').textContent = originalLabel;
-        Yitran.motion.setEnabled(true, false);
-        isDemoSession = false;
       });
   }
 
   function goBackToLanding() {
     Yitran.uiModals.hide();
-    Yitran.motion.setEnabled(true, false);
-    isDemoSession = false;
     document.getElementById('dashboard-back-landing').hidden = true;
     document.getElementById('dashboard').hidden = true;
     document.getElementById('landing').hidden = false;

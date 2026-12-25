@@ -69,7 +69,7 @@ The demo report is stored at [assets/demo-report.csv](assets/demo-report.csv). I
 - Review recent entries or open a searchable, filterable, sortable **All Entries** view.
 - Highlight an entry on the map from the All Entries modal.
 - Detect unusual capacity values, unknown statuses, missing coordinates, and missing installed capacity.
-- Provide animated counters, charts, modal transitions, tooltips, low-motion demo rendering, and reduced-motion support.
+- Provide animated counters, charts, modal transitions, tooltips, and reduced-motion support; demo dashboards use the same motion as uploaded reports.
 - Return from a demo dashboard to the landing page from the dashboard app bar.
 - Run entirely from local files after the project is downloaded.
 
@@ -84,7 +84,7 @@ The demo report is stored at [assets/demo-report.csv](assets/demo-report.csv). I
 7. Rows are normalised into DT records containing subdivision, name, status, capacity, reason, GPS coordinates, date, and serial number.
 8. The sub-division selector shows the available subdivisions and their installation percentages.
 9. Selecting a subdivision aggregates the relevant records and renders all dashboard panels.
-10. Demo mode enables low-motion rendering and exposes **Back to landing**; uploaded reports retain normal motion behaviour.
+10. Demo dashboards use the same visual motion as uploaded reports and expose **Back to landing**.
 11. Changing sub-division or uploading a new report starts the same analysis flow again.
 
 No report data is sent to a server or persisted by the application.
@@ -396,7 +396,7 @@ Editable areas include:
 - Supports keyboard navigation in sub-division and All Entries dialogs.
 - Uses semantic buttons, dialog roles, labels, live regions, and SVG accessible names.
 - Provides visible hover/focus states and motion-reduced alternatives.
-- Uses low-motion rendering for the built-in demo and disables expensive background/pointer effects while the demo dashboard is active.
+- Keeps the dashboard's active hero and chart motion while reducing expensive full-screen background and pointer effects for smoother rendering.
 - Animated SVG and counter effects pause or disable when the document is hidden.
 - `prefers-reduced-motion: reduce` disables motion where supported.
 - Responsive CSS adjusts the landing, dashboard, charts, tables, and dialogs.
